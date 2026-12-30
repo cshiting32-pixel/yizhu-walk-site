@@ -1,0 +1,3650 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>撿到魔法地圖後，不小心玩遍義竹了！ | 漫步義竹・日常微旅</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fusion-pixel-12px-proportional-tc@latest/index.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <style>
+        :root {
+            --bg-void: #080b16;
+            --bg-navy: #0f162e;
+            --box-bg: #131c3d;
+            --box-bg-deep: #0b1126;
+            --box-bg-hover: #1b2856;
+            --border-white: #f7f4e8;
+            --border-gold: #ffd447;
+            --border-gold-dark: #b37812;
+            --border-black: #05070e;
+            --primary-color: #25b86a;
+            --primary-dark: #157543;
+            --accent-color: #ffd447;
+            --accent-deep: #c98314;
+            --crimson: #e83b4a;
+            --crimson-dark: #941926;
+            --cyan: #48d1ff;
+            --cyan-dark: #1c7aa3;
+            --violet: #a77bff;
+            --text-main: #f5f6ff;
+            --text-soft: #d7def5;
+            --text-muted: #98a6cf;
+            --font-pixel: "Fusion Pixel 12px Proportional TC", "Press Start 2P", "Noto Sans TC", monospace;
+            --font-body: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+            --pixel-box-shadow:
+                inset 0 0 0 3px var(--box-bg-deep),
+                inset 0 0 0 6px rgba(255, 212, 71, 0.55),
+                0 0 0 3px var(--border-black),
+                6px 6px 0 0 var(--border-black);
+            --pixel-btn-shadow:
+                inset -3px -3px 0 0 rgba(0, 0, 0, 0.42),
+                inset 3px 3px 0 0 rgba(255, 255, 255, 0.28),
+                4px 4px 0 0 var(--border-black);
+            --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%2305070e' d='M2 1h3v2h2v2h2v2h2v2h2v2h2v2h-4v3h2v3h-3v-3h-2v-3H7v2H4v-3H2z'/%3E%3Cpath fill='%23ffd447' d='M3 3h2v2h2v2h2v2h2v2h2v1H9v3h2v2h-1v-2H8v-3H5v1H3z'/%3E%3C/svg%3E") 2 2, auto;
+            --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%2305070e' d='M7 1h4v7h2V6h3v2h2v2h2v6h-2v4h-2v2H8v-2H6v-3H4v-3H2v-3h3v1h2z'/%3E%3Cpath fill='%23fff8e7' d='M8 2h2v8h2V7h2v4h2V9h1v3h1v4h-2v3h-2v2H9v-2H7v-3H5v-3h2v2h1z'/%3E%3Cpath fill='%23ffd447' d='M9 19h5v2H9z'/%3E%3C/svg%3E") 8 2, pointer;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            min-height: 100%;
+            cursor: var(--cursor-default);
+        }
+
+        body {
+            font-family: var(--font-body);
+            color: var(--text-main);
+            line-height: 1.65;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-void);
+            background-image:
+                radial-gradient(circle at 18% 14%, rgba(72, 209, 255, 0.12), transparent 38%),
+                radial-gradient(circle at 82% 84%, rgba(232, 59, 74, 0.11), transparent 40%),
+                linear-gradient(rgba(255, 212, 71, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 212, 71, 0.04) 1px, transparent 1px);
+            background-size: auto, auto, 24px 24px, 24px 24px;
+            background-attachment: fixed;
+            image-rendering: pixelated;
+        }
+
+        a, button, label, input[type="checkbox"] {
+            cursor: var(--cursor-pointer);
+        }
+
+        @keyframes pixelFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes cursorBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.15; }
+        }
+
+        @keyframes pixelFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        @keyframes dashStep {
+            to { stroke-dashoffset: -32; }
+        }
+
+        /* ==========================================================
+           前導片視窗（JRPG 像素框彈窗）
+           ========================================================== */
+        .intro-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 6, 14, 0.88);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 3000;
+            animation: pixelFadeIn 0.2s steps(4);
+        }
+
+        .intro-modal-backdrop.is-open {
+            display: flex;
+        }
+
+        .intro-modal-card {
+            position: relative;
+            width: 82vw;
+            height: 80vh;
+            max-width: 1280px;
+            max-height: 820px;
+            background: var(--box-bg);
+            border: 4px solid var(--border-white);
+            box-shadow: var(--pixel-box-shadow);
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .intro-close-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 38px;
+            height: 38px;
+            border: 3px solid var(--border-white);
+            background: var(--crimson);
+            color: #ffffff;
+            font-family: var(--font-pixel);
+            font-size: 1.25rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            box-shadow: var(--pixel-btn-shadow);
+            transition: transform 0.1s steps(2);
+        }
+
+        .intro-close-btn:hover {
+            background: var(--accent-color);
+            color: var(--border-black);
+        }
+
+        .intro-close-btn:active {
+            transform: translate(2px, 2px);
+        }
+
+        .intro-media-box {
+            width: 100%;
+            height: 100%;
+            border: 3px solid var(--border-gold);
+            background: #05070e;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .intro-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* ==========================================================
+           頂部狀態列（8-bit RPG 狀態 HUD）
+           ========================================================== */
+        .top-bar {
+            background: #05070f;
+            color: var(--text-main);
+            padding: 7px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-pixel);
+            font-size: 0.84rem;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 3px solid var(--border-gold);
+            flex-shrink: 0;
+        }
+
+        .weather-info {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .weather-info span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            background: var(--box-bg);
+            border: 2px solid rgba(247, 244, 232, 0.48);
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .weather-info span:nth-child(1) i { color: var(--crimson); }
+        .weather-info span:nth-child(2) i { color: var(--accent-color); }
+        .weather-info span:nth-child(3) i { color: var(--cyan); }
+        .weather-info span:nth-child(4) i { color: var(--primary-color); }
+
+        .lang-switch button {
+            font-family: var(--font-pixel);
+            background: var(--box-bg);
+            border: 2px solid var(--border-gold);
+            color: var(--accent-color);
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            box-shadow: 3px 3px 0 0 var(--border-black);
+            transition: transform 0.1s steps(2), background 0.12s;
+        }
+
+        .lang-switch button:hover {
+            background: var(--accent-color);
+            color: var(--border-black);
+        }
+
+        .lang-switch button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 0 var(--border-black);
+        }
+
+        /* ==========================================================
+           公會指令導覽列（JRPG 主選單，桌機單行不換行）
+           ========================================================== */
+        .navbar {
+            background: linear-gradient(180deg, #162147 0%, #0e1530 100%);
+            border-bottom: 4px solid var(--border-white);
+            box-shadow: 0 4px 0 0 var(--border-black), 0 8px 20px rgba(0, 0, 0, 0.5);
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-family: var(--font-pixel);
+            font-size: 1.06rem;
+            color: var(--accent-color);
+            text-shadow: 2px 2px 0 var(--border-black);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            -webkit-font-smoothing: none;
+        }
+
+        .wand-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            background: var(--crimson);
+            border: 3px solid var(--border-white);
+            box-shadow: 3px 3px 0 0 var(--border-black);
+            color: var(--accent-color);
+            font-size: 1rem;
+            transition: transform 0.35s steps(6), background 0.15s;
+            flex-shrink: 0;
+        }
+
+        .logo:hover .wand-icon {
+            transform: rotate(360deg) scale(1.08);
+            background: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: nowrap;
+        }
+
+        .nav-links button {
+            font-family: var(--font-pixel);
+            background: var(--box-bg-deep);
+            border: 2px solid rgba(247, 244, 232, 0.72);
+            font-size: 0.9rem;
+            color: var(--text-main);
+            padding: 7px 13px;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 3px 3px 0 0 var(--border-black);
+            transition: transform 0.1s steps(2), background 0.12s, color 0.12s;
+            -webkit-font-smoothing: none;
+        }
+
+        .nav-links button:hover {
+            background: var(--box-bg-hover);
+            border-color: var(--border-gold);
+            color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        .nav-links button.active {
+            background: var(--accent-color) !important;
+            color: var(--border-black) !important;
+            border-color: var(--border-white) !important;
+            box-shadow:
+                inset -3px -3px 0 0 var(--border-gold-dark),
+                inset 3px 3px 0 0 #fff2a8,
+                3px 3px 0 0 var(--border-black) !important;
+        }
+
+        .nav-links button.active::before {
+            content: '▶';
+            font-size: 0.72rem;
+            color: var(--crimson-dark);
+            animation: cursorBlink 1s steps(1) infinite;
+        }
+
+        .nav-toggle-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border: 3px solid var(--border-white);
+            background: var(--box-bg);
+            color: var(--accent-color);
+            font-size: 1.05rem;
+            box-shadow: 3px 3px 0 0 var(--border-black);
+            flex-shrink: 0;
+        }
+
+        .nav-toggle-btn[aria-expanded="true"] {
+            background: var(--accent-color);
+            color: var(--border-black);
+        }
+
+        /* ==========================================================
+           首頁 Hero（8-bit 像素冒險世界地圖 + 經典 JRPG 對話框）
+           ========================================================== */
+        .hero-banner {
+            position: relative;
+            flex: 1 0 auto;
+            min-height: 490px;
+            background-color: #0b1128;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            text-align: center;
+            padding: 36px 72px;
+            border-bottom: 4px solid var(--border-gold);
+            overflow: hidden;
+        }
+
+        .hero-banner.slide-theme-0 {
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(40, 74, 158, 0.45), transparent 62%),
+                linear-gradient(180deg, #090e24 0%, #14224f 58%, #0d2b2b 100%);
+        }
+
+        .hero-banner.slide-theme-1 {
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(37, 184, 106, 0.25), transparent 62%),
+                linear-gradient(180deg, #0b1824 0%, #143638 55%, #1c1738 100%);
+        }
+
+        .hero-banner.slide-theme-2 {
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(232, 59, 74, 0.26), transparent 62%),
+                linear-gradient(180deg, #160c24 0%, #2a1842 55%, #12213d 100%);
+        }
+
+        /* 細微 CRT 掃描線質感 */
+        .hero-banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.12) 0px,
+                rgba(0, 0, 0, 0.12) 2px,
+                transparent 2px,
+                transparent 4px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hero-pixel-scene {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.78;
+        }
+
+        .hero-banner.has-photo .hero-pixel-scene {
+            display: none;
+        }
+
+        .hero-banner.has-photo::before {
+            opacity: 0.35;
+        }
+
+        .hero-pixel-trail {
+            stroke-dasharray: 8 8;
+            animation: dashStep 10s linear infinite;
+        }
+
+        .hero-frame {
+            position: relative;
+            z-index: 2;
+            max-width: 840px;
+            width: 100%;
+            padding: 34px 36px 28px;
+            background: rgba(13, 20, 48, 0.92);
+            border: 4px solid var(--border-white);
+            box-shadow:
+                inset 0 0 0 4px #080c1c,
+                inset 0 0 0 8px var(--border-gold),
+                0 0 0 4px var(--border-black),
+                10px 10px 0 0 var(--border-black);
+        }
+
+        .hero-title {
+            font-family: var(--font-pixel);
+            font-size: 2.15rem;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            line-height: 1.45;
+            margin-bottom: 16px;
+            color: var(--accent-color);
+            text-shadow: 4px 4px 0 var(--border-black), -2px -2px 0 #4d2904;
+            -webkit-font-smoothing: none;
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-pixel);
+            font-size: 1rem;
+            background: var(--box-bg-deep);
+            border: 3px solid var(--cyan);
+            color: #eefbff;
+            padding: 8px 18px;
+            margin-bottom: 24px;
+            display: inline-block;
+            box-shadow: 4px 4px 0 0 var(--border-black);
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .hero-hint-btn {
+            font-family: var(--font-pixel);
+            background: var(--accent-color);
+            color: var(--border-black);
+            border: 3px solid var(--border-white);
+            padding: 11px 22px;
+            font-size: 0.96rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow:
+                inset -4px -4px 0 0 var(--border-gold-dark),
+                inset 4px 4px 0 0 #fff2a8,
+                4px 4px 0 0 var(--border-black);
+            transition: transform 0.1s steps(2), filter 0.12s;
+            -webkit-font-smoothing: none;
+        }
+
+        .hero-hint-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+        }
+
+        .hero-hint-btn:active {
+            transform: translate(3px, 3px);
+            box-shadow: inset -2px -2px 0 0 var(--border-gold-dark), 1px 1px 0 0 var(--border-black);
+        }
+
+        .hero-secondary-btn {
+            font-family: var(--font-pixel);
+            background: var(--crimson);
+            color: #ffffff;
+            border: 3px solid var(--border-white);
+            padding: 11px 20px;
+            font-size: 0.94rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow:
+                inset -4px -4px 0 0 var(--crimson-dark),
+                inset 4px 4px 0 0 #ff8590,
+                4px 4px 0 0 var(--border-black);
+            transition: transform 0.1s steps(2), filter 0.12s;
+            -webkit-font-smoothing: none;
+        }
+
+        .hero-secondary-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        .hero-secondary-btn:active {
+            transform: translate(3px, 3px);
+            box-shadow: inset -2px -2px 0 0 var(--crimson-dark), 1px 1px 0 0 var(--border-black);
+        }
+
+        .arrow-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--box-bg);
+            border: 3px solid var(--border-white);
+            color: var(--accent-color);
+            width: 46px;
+            height: 46px;
+            font-size: 1.15rem;
+            z-index: 3;
+            box-shadow: var(--pixel-btn-shadow);
+            transition: transform 0.1s steps(2), background 0.12s;
+        }
+
+        .arrow-btn:hover {
+            background: var(--accent-color);
+            color: var(--border-black);
+        }
+
+        .arrow-left { left: 20px; }
+        .arrow-right { right: 20px; }
+
+        .carousel-dots {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+            justify-content: center;
+        }
+
+        .dot-btn {
+            width: 14px;
+            height: 14px;
+            border: 2px solid var(--border-white);
+            background: var(--box-bg-deep);
+            box-shadow: 2px 2px 0 0 var(--border-black);
+            transition: width 0.15s steps(3), background 0.15s;
+        }
+
+        .dot-btn.active {
+            width: 32px;
+            background: var(--accent-color);
+            border-color: #ffffff;
+        }
+
+        /* ==========================================================
+           主內容區與章節標題框
+           ========================================================== */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 22px;
+        }
+
+        .container.has-content {
+            flex: 1;
+            margin: 28px auto 0;
+            padding-bottom: 108px;
+        }
+
+        .page-panel {
+            display: none;
+            animation: pixelFadeIn 0.2s steps(5);
+        }
+
+        .page-panel.active {
+            display: block;
+        }
+
+        .panel-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 18px;
+            background: var(--box-bg);
+            border: 4px solid var(--border-white);
+            box-shadow: var(--pixel-box-shadow);
+        }
+
+        .section-title {
+            font-family: var(--font-pixel);
+            font-size: 1.55rem;
+            font-weight: 400;
+            color: var(--accent-color);
+            text-shadow: 3px 3px 0 var(--border-black);
+            margin-bottom: 0;
+            -webkit-font-smoothing: none;
+        }
+
+        .back-home-btn {
+            font-family: var(--font-pixel);
+            background: var(--box-bg-deep);
+            color: var(--text-main);
+            border: 3px solid var(--border-white);
+            padding: 7px 15px;
+            font-size: 0.86rem;
+            box-shadow: var(--pixel-btn-shadow);
+            transition: transform 0.1s steps(2), background 0.12s;
+        }
+
+        .back-home-btn:hover {
+            background: var(--cyan);
+            color: var(--border-black);
+        }
+
+        .back-home-btn:active {
+            transform: translate(2px, 2px);
+        }
+
+        .sub-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .sub-tab-btn {
+            font-family: var(--font-pixel);
+            background: var(--box-bg);
+            color: var(--text-main);
+            border: 3px solid rgba(247, 244, 232, 0.72);
+            padding: 9px 18px;
+            font-size: 0.92rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--pixel-btn-shadow);
+            transition: transform 0.1s steps(2), background 0.12s;
+        }
+
+        .sub-tab-btn i {
+            color: var(--accent-color);
+        }
+
+        .sub-tab-btn:hover {
+            background: var(--box-bg-hover);
+            border-color: var(--border-gold);
+            color: var(--accent-color);
+        }
+
+        .sub-tab-btn.active {
+            background: var(--primary-color);
+            color: #ffffff;
+            border-color: var(--border-white);
+            box-shadow:
+                inset -4px -4px 0 0 var(--primary-dark),
+                inset 4px 4px 0 0 #7ef5b5,
+                4px 4px 0 0 var(--border-black);
+        }
+
+        .sub-tab-btn.active i {
+            color: #fff7b8;
+        }
+
+        /* ==========================================================
+           JRPG 像素視窗卡片（3 欄均分、高對比、粗像素框）
+           ========================================================== */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .data-card {
+            position: relative;
+            background: var(--box-bg);
+            border: 4px solid var(--border-white);
+            box-shadow:
+                inset 0 6px 0 0 var(--border-gold),
+                0 0 0 3px var(--border-black),
+                6px 6px 0 0 var(--border-black);
+            padding: 24px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            transition: transform 0.14s steps(3), background 0.14s;
+        }
+
+        .data-card.cat-heritage { box-shadow: inset 0 6px 0 0 var(--accent-color), 0 0 0 3px var(--border-black), 6px 6px 0 0 var(--border-black); }
+        .data-card.cat-art      { box-shadow: inset 0 6px 0 0 var(--violet),       0 0 0 3px var(--border-black), 6px 6px 0 0 var(--border-black); }
+        .data-card.cat-food     { box-shadow: inset 0 6px 0 0 var(--crimson),      0 0 0 3px var(--border-black), 6px 6px 0 0 var(--border-black); }
+        .data-card.cat-life     { box-shadow: inset 0 6px 0 0 var(--primary-color),0 0 0 3px var(--border-black), 6px 6px 0 0 var(--border-black); }
+        .data-card.cat-history  { box-shadow: inset 0 6px 0 0 var(--cyan),         0 0 0 3px var(--border-black), 6px 6px 0 0 var(--border-black); }
+
+        .data-card:hover {
+            transform: translate(-2px, -4px);
+            background: var(--box-bg-hover);
+            border-color: var(--border-gold);
+        }
+
+        .data-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .data-card-title {
+            font-family: var(--font-pixel);
+            font-size: 1.12rem;
+            font-weight: 400;
+            color: var(--accent-color);
+            text-shadow: 2px 2px 0 var(--border-black);
+            line-height: 1.4;
+        }
+
+        .data-card-sub {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .pill-tag {
+            flex-shrink: 0;
+            display: inline-block;
+            font-family: var(--font-pixel);
+            background: var(--box-bg-deep);
+            color: var(--cyan);
+            border: 2px solid var(--cyan);
+            padding: 3px 9px;
+            font-size: 0.76rem;
+            box-shadow: 2px 2px 0 0 var(--border-black);
+        }
+
+        .data-card-body {
+            font-size: 0.93rem;
+            color: var(--text-soft);
+            line-height: 1.68;
+            white-space: pre-line;
+        }
+
+        .data-meta-list {
+            list-style: none;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            display: grid;
+            gap: 6px;
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 2px dashed rgba(255, 212, 71, 0.38);
+        }
+
+        .data-meta-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+        }
+
+        .data-meta-list i {
+            color: var(--accent-color);
+            width: 18px;
+            text-align: center;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
+        .card-action-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .mini-action-btn {
+            font-family: var(--font-pixel);
+            background: var(--box-bg-deep);
+            color: var(--text-main);
+            border: 2px solid var(--border-white);
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow:
+                inset -2px -2px 0 0 rgba(0, 0, 0, 0.45),
+                inset 2px 2px 0 0 rgba(255, 255, 255, 0.16),
+                3px 3px 0 0 var(--border-black);
+            transition: transform 0.1s steps(2), background 0.12s;
+        }
+
+        .mini-action-btn:hover:not(:disabled) {
+            background: var(--accent-color);
+            color: var(--border-black);
+            border-color: #ffffff;
+        }
+
+        .mini-action-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+        }
+
+        .mini-action-btn.added {
+            background: var(--primary-color);
+            color: #ffffff;
+            border-color: var(--border-white);
+            box-shadow:
+                inset -2px -2px 0 0 var(--primary-dark),
+                inset 2px 2px 0 0 #89f5bb,
+                3px 3px 0 0 var(--border-black);
+        }
+
+        .mini-action-btn:disabled {
+            opacity: 0.38;
+            filter: grayscale(0.8);
+            cursor: not-allowed;
+        }
+
+        /* ==========================================================
+           復古像素框互動地圖（鄉村地圖）
+           ========================================================== */
+        .rpg-map-frame {
+            background: var(--box-bg);
+            border: 4px solid var(--border-white);
+            box-shadow: var(--pixel-box-shadow);
+            padding: 12px;
+            margin-bottom: 24px;
+        }
+
+        #yizhuVillageMap {
+            width: 100%;
+            height: 380px;
+            border: 3px solid var(--border-gold);
+            background: #0d152c;
+            z-index: 1;
+        }
+
+        #yizhuVillageMap .leaflet-tile-pane {
+            filter: contrast(1.08) saturate(0.88) brightness(0.92);
+        }
+
+        .rpg-map-pin {
+            width: 28px;
+            height: 28px;
+            border: 3px solid var(--border-white);
+            box-shadow: 3px 3px 0 0 var(--border-black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 0.78rem;
+        }
+
+        .leaflet-popup-content-wrapper {
+            background: var(--box-bg) !important;
+            color: var(--text-main) !important;
+            border: 3px solid var(--border-white) !important;
+            border-radius: 0 !important;
+            box-shadow: 4px 4px 0 0 var(--border-black) !important;
+        }
+
+        .leaflet-popup-tip {
+            background: var(--border-white) !important;
+        }
+
+        .leaflet-container a.leaflet-popup-close-button {
+            color: var(--accent-color) !important;
+        }
+
+        /* ==========================================================
+           智慧行程規劃（JRPG 冒險隊伍路線視窗）
+           ========================================================== */
+        .planner-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .planner-box {
+            background: var(--box-bg);
+            border: 4px solid var(--border-white);
+            box-shadow: var(--pixel-box-shadow);
+            padding: 20px;
+        }
+
+        .planner-box h3 {
+            font-family: var(--font-pixel);
+            color: var(--accent-color);
+            text-shadow: 2px 2px 0 var(--border-black);
+            font-size: 1.12rem;
+            font-weight: 400;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .planner-pick-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 2px solid rgba(247, 244, 232, 0.42);
+            background: var(--box-bg-deep);
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .planner-pick-item:hover {
+            border-color: var(--border-gold);
+        }
+
+        .route-stop-card {
+            background: var(--box-bg-deep);
+            border: 3px solid var(--border-white);
+            border-left: 6px solid var(--primary-color);
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 4px 4px 0 0 var(--border-black);
+        }
+
+        .route-leg-connector {
+            margin: 6px 0 6px 18px;
+            padding: 7px 12px;
+            border-left: 3px dashed var(--accent-color);
+            font-size: 0.84rem;
+            color: var(--accent-color);
+            background: rgba(255, 212, 71, 0.1);
+        }
+
+        .route-summary-bar {
+            margin-top: 16px;
+            padding: 14px 16px;
+            background: #060914;
+            border: 3px solid var(--border-gold);
+            box-shadow: 4px 4px 0 0 var(--border-black);
+            color: var(--text-main);
+            font-family: var(--font-pixel);
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.88rem;
+        }
+
+        .route-summary-bar i {
+            color: var(--cyan);
+            margin-right: 4px;
+        }
+
+        .route-summary-bar strong {
+            color: var(--accent-color);
+        }
+
+        /* ==========================================================
+           慶典活動（JRPG 事件編年軸）
+           ========================================================== */
+        .timeline-list {
+            position: relative;
+            padding-left: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .timeline-list::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 8px;
+            bottom: 8px;
+            width: 4px;
+            background: repeating-linear-gradient(
+                180deg,
+                var(--accent-color) 0px,
+                var(--accent-color) 10px,
+                var(--cyan) 10px,
+                var(--cyan) 20px
+            );
+        }
+
+        .timeline-item {
+            position: relative;
+            background: var(--box-bg);
+            border: 4px solid var(--border-white);
+            box-shadow: var(--pixel-box-shadow);
+            padding: 20px 24px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -32px;
+            top: 22px;
+            width: 18px;
+            height: 18px;
+            background: var(--crimson);
+            border: 3px solid var(--border-white);
+            box-shadow: 2px 2px 0 0 var(--border-black);
+        }
+
+        .event-box {
+            margin-top: 18px;
+            background: var(--box-bg);
+            border: 4px solid var(--border-white);
+            border-left: 8px solid var(--accent-color);
+            padding: 15px 18px;
+            font-size: 0.94rem;
+            color: var(--text-main);
+            box-shadow: var(--pixel-box-shadow);
+        }
+
+        /* ==========================================================
+           旅遊人格測驗（8-bit 角色創建 & HP/EXP 像素條）
+           ========================================================== */
+        .quiz-wrap {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .quiz-card {
+            background: var(--box-bg);
+            border: 4px solid var(--border-white);
+            box-shadow: var(--pixel-box-shadow);
+            padding: 30px 28px;
+            animation: pixelFadeIn 0.2s steps(4);
+        }
+
+        .quiz-intro {
+            text-align: center;
+        }
+
+        .quiz-intro h3 {
+            font-family: var(--font-pixel);
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: var(--accent-color);
+            text-shadow: 3px 3px 0 var(--border-black);
+            margin-bottom: 12px;
+        }
+
+        .quiz-intro p {
+            color: var(--text-soft);
+            margin-bottom: 24px;
+        }
+
+        .quiz-intro-icon {
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--box-bg-deep);
+            color: var(--accent-color);
+            font-size: 2.1rem;
+            border: 4px solid var(--border-gold);
+            box-shadow: 5px 5px 0 0 var(--border-black);
+            animation: pixelFloat 2.4s steps(4) infinite;
+        }
+
+        /* 8-bit 像素分段進度條 */
+        .quiz-progress {
+            height: 18px;
+            background: #060914;
+            border: 3px solid var(--border-white);
+            box-shadow: 3px 3px 0 0 var(--border-black);
+            padding: 2px;
+            margin-bottom: 12px;
+        }
+
+        .quiz-progress-bar {
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--primary-color) 0px,
+                var(--primary-color) 12px,
+                #4ee695 12px,
+                #4ee695 15px
+            );
+            transition: width 0.25s steps(6);
+        }
+
+        .quiz-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-pixel);
+            font-size: 0.88rem;
+            color: var(--cyan);
+            margin-bottom: 16px;
+        }
+
+        .quiz-question {
+            font-family: var(--font-pixel);
+            font-size: 1.28rem;
+            font-weight: 400;
+            color: var(--accent-color);
+            text-shadow: 2px 2px 0 var(--border-black);
+            margin-bottom: 20px;
+            line-height: 1.55;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            text-align: left;
+            background: var(--box-bg-deep);
+            border: 3px solid rgba(247, 244, 232, 0.78);
+            padding: 13px 16px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            box-shadow: 4px 4px 0 0 var(--border-black);
+            transition: transform 0.1s steps(2), background 0.12s;
+        }
+
+        .quiz-option:hover {
+            background: var(--box-bg-hover);
+            color: var(--accent-color);
+            border-color: var(--border-gold);
+            transform: translateX(6px);
+        }
+
+        .quiz-option-mark {
+            flex-shrink: 0;
+            font-family: var(--font-pixel);
+            font-size: 0.82rem;
+            color: var(--cyan);
+        }
+
+        .quiz-option-mark::before {
+            content: '▸';
+        }
+
+        .quiz-option:hover .quiz-option-mark {
+            color: var(--accent-color);
+            animation: cursorBlink 0.75s steps(1) infinite;
+        }
+
+        .persona-result {
+            text-align: center;
+        }
+
+        .persona-image-box {
+            position: relative;
+            width: min(210px, 66vw);
+            aspect-ratio: 1 / 1;
+            margin: 0 auto 18px;
+            border: 4px solid var(--border-gold);
+            box-shadow:
+                inset 0 0 0 4px var(--box-bg-deep),
+                0 0 0 4px var(--border-black),
+                6px 6px 0 0 var(--border-black);
+            background: linear-gradient(135deg, #1d2859 0%, #0b1024 100%);
+            overflow: hidden;
+        }
+
+        .persona-image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .persona-image-fallback {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: var(--accent-color);
+            font-family: var(--font-pixel);
+            font-size: 0.86rem;
+        }
+
+        .persona-image-fallback i {
+            font-size: 2.9rem;
+            text-shadow: 3px 3px 0 var(--border-black);
+        }
+
+        .persona-image-box.is-missing img {
+            display: none;
+        }
+
+        .persona-image-box.is-missing .persona-image-fallback {
+            display: flex;
+        }
+
+        .persona-result h3 {
+            font-family: var(--font-pixel);
+            font-size: 1.58rem;
+            font-weight: 400;
+            color: var(--accent-color);
+            text-shadow: 3px 3px 0 var(--border-black);
+        }
+
+        .persona-en {
+            font-family: var(--font-pixel);
+            color: var(--cyan);
+            font-size: 0.85rem;
+            margin: 4px 0 14px;
+        }
+
+        .persona-desc {
+            font-size: 0.98rem;
+            color: var(--text-soft);
+            background: var(--box-bg-deep);
+            border: 3px solid rgba(247, 244, 232, 0.55);
+            border-left: 6px solid var(--accent-color);
+            padding: 13px 16px;
+            text-align: left;
+            max-width: 620px;
+            margin: 0 auto 24px;
+        }
+
+        .quiz-section-title {
+            font-family: var(--font-pixel);
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: var(--cyan);
+            text-shadow: 2px 2px 0 var(--border-black);
+            margin: 6px 0 14px;
+            text-align: left;
+        }
+
+        .score-list {
+            text-align: left;
+            margin-bottom: 24px;
+            background: var(--box-bg-deep);
+            border: 3px solid rgba(247, 244, 232, 0.45);
+            padding: 14px 16px;
+        }
+
+        .score-row {
+            display: grid;
+            grid-template-columns: 118px 1fr 48px;
+            gap: 10px;
+            align-items: center;
+            font-family: var(--font-pixel);
+            font-size: 0.84rem;
+            margin-bottom: 9px;
+        }
+
+        .score-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .score-track {
+            height: 14px;
+            background: #05070f;
+            border: 2px solid var(--border-white);
+            padding: 2px;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--accent-color) 0px,
+                var(--accent-color) 10px,
+                var(--accent-deep) 10px,
+                var(--accent-deep) 12px
+            );
+        }
+
+        .rec-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            text-align: left;
+        }
+
+        .rec-card {
+            display: flex;
+            gap: 14px;
+            background: var(--box-bg-deep);
+            border: 3px solid var(--border-white);
+            padding: 16px;
+            box-shadow: 4px 4px 0 0 var(--border-black);
+        }
+
+        .rec-rank {
+            flex-shrink: 0;
+            width: 38px;
+            height: 38px;
+            background: var(--crimson);
+            border: 3px solid var(--border-white);
+            color: var(--accent-color);
+            font-family: var(--font-pixel);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 3px 3px 0 0 var(--border-black);
+        }
+
+        .rec-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .rec-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .rec-head h4 {
+            font-family: var(--font-pixel);
+            font-size: 1.05rem;
+            font-weight: 400;
+            color: var(--accent-color);
+        }
+
+        .rec-cat {
+            font-family: var(--font-pixel);
+            font-size: 0.74rem;
+            background: var(--box-bg);
+            color: var(--cyan);
+            border: 2px solid var(--cyan);
+            padding: 2px 9px;
+        }
+
+        .rec-en {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin: 3px 0 6px;
+        }
+
+        .rec-desc {
+            font-size: 0.91rem;
+            color: var(--text-soft);
+            margin-bottom: 8px;
+        }
+
+        .rec-meta {
+            list-style: none;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            display: grid;
+            gap: 4px;
+        }
+
+        .rec-meta i {
+            color: var(--accent-color);
+            width: 16px;
+        }
+
+        .quiz-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+
+        /* ==========================================================
+           嚮導 NPC 對話室（NES.css JRPG 對話框風格・左下角定位）
+           ========================================================== */
+        .chatbot-widget {
+            position: fixed;
+            bottom: 16px;
+            left: 18px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .chat-window {
+            width: 396px;
+            max-width: calc(100vw - 28px);
+            background: var(--box-bg);
+            border: 4px solid var(--border-white);
+            box-shadow: var(--pixel-box-shadow);
+            margin-bottom: 10px;
+            overflow: hidden;
+            animation: pixelFadeIn 0.16s steps(4);
+        }
+
+        .chat-header {
+            background: #060914;
+            color: var(--accent-color);
+            padding: 11px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--border-gold);
+        }
+
+        .chat-header-title {
+            font-family: var(--font-pixel);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.94rem;
+        }
+
+        .chat-header-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .chat-mini-btn {
+            font-family: var(--font-pixel);
+            background: var(--box-bg);
+            border: 2px solid var(--border-white);
+            color: var(--text-main);
+            padding: 3px 9px;
+            font-size: 0.74rem;
+            box-shadow: 2px 2px 0 0 var(--border-black);
+        }
+
+        .chat-mini-btn:hover {
+            background: var(--accent-color);
+            color: var(--border-black);
+        }
+
+        .chat-messages {
+            height: 225px;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--box-bg-deep);
+        }
+
+        .chat-msg {
+            max-width: 86%;
+            padding: 9px 12px;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            word-break: break-word;
+            white-space: pre-line;
+            border: 2px solid var(--border-white);
+            box-shadow: 3px 3px 0 0 var(--border-black);
+        }
+
+        .chat-msg.bot {
+            align-self: flex-start;
+            background: var(--box-bg);
+            color: var(--text-main);
+            border-color: var(--border-white);
+        }
+
+        .chat-msg.user {
+            align-self: flex-end;
+            background: var(--primary-dark);
+            color: #ffffff;
+            border-color: var(--accent-color);
+        }
+
+        .chat-menu-area {
+            padding: 12px 14px 14px;
+            background: var(--box-bg);
+            border-top: 3px solid rgba(255, 212, 71, 0.5);
+        }
+
+        .chat-search-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .chat-search-input {
+            flex: 1;
+            padding: 6px 10px;
+            border: 2px solid var(--border-white);
+            background: #060914;
+            font-size: 0.84rem;
+            color: var(--text-main);
+        }
+
+        .chat-search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .chat-menu-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .chat-menu-label {
+            font-family: var(--font-pixel);
+            font-size: 0.8rem;
+            color: var(--cyan);
+        }
+
+        .back-category-btn {
+            font-family: var(--font-pixel);
+            background: var(--box-bg-deep);
+            border: 2px solid var(--border-gold);
+            color: var(--accent-color);
+            padding: 3px 10px;
+            font-size: 0.76rem;
+            box-shadow: 2px 2px 0 0 var(--border-black);
+        }
+
+        .back-category-btn:hover {
+            background: var(--accent-color);
+            color: var(--border-black);
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .category-btn {
+            font-family: var(--font-pixel);
+            border: 2px solid var(--border-white);
+            background: var(--box-bg-deep);
+            color: var(--text-main);
+            padding: 9px 6px;
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 3px 3px 0 0 var(--border-black);
+            transition: transform 0.1s steps(2), background 0.12s;
+        }
+
+        .category-btn i {
+            color: var(--accent-color);
+            font-size: 0.95rem;
+        }
+
+        .category-btn:hover {
+            background: var(--accent-color);
+            color: var(--border-black);
+            transform: translateY(-2px);
+        }
+
+        .category-btn:hover i {
+            color: var(--border-black);
+        }
+
+        .question-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            max-height: 145px;
+            overflow-y: auto;
+        }
+
+        .question-chip {
+            border: 2px solid rgba(247, 244, 232, 0.7);
+            background: var(--box-bg-deep);
+            color: var(--text-main);
+            padding: 7px 10px;
+            font-size: 0.84rem;
+            text-align: left;
+            box-shadow: 2px 2px 0 0 var(--border-black);
+        }
+
+        .question-chip:hover {
+            background: var(--accent-color);
+            border-color: #ffffff;
+            color: var(--border-black);
+        }
+
+        .chatbot-toggle {
+            font-family: var(--font-pixel);
+            background: var(--box-bg);
+            color: var(--accent-color);
+            border: 3px solid var(--border-white);
+            padding: 9px 15px;
+            font-size: 0.86rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow:
+                inset -3px -3px 0 0 #070b1a,
+                inset 3px 3px 0 0 #2b3e7c,
+                4px 4px 0 0 var(--border-black);
+            transition: transform 0.1s steps(2), background 0.12s;
+        }
+
+        .chatbot-toggle:hover {
+            background: var(--accent-color);
+            color: var(--border-black);
+            transform: translateY(-2px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 14px 18px 18px;
+            background: #05070f;
+            color: var(--text-muted);
+            border-top: 4px solid var(--border-gold);
+            font-family: var(--font-pixel);
+            font-size: 0.8rem;
+            line-height: 1.65;
+            flex-shrink: 0;
+        }
+
+        /* ==========================================================
+           RWD 響應式斷點
+           ========================================================== */
+        @media (max-width: 1120px) {
+            .navbar {
+                padding: 10px 16px;
+            }
+            .logo {
+                font-size: 0.96rem;
+            }
+            .nav-links button {
+                padding: 6px 10px;
+                font-size: 0.84rem;
+            }
+        }
+
+        @media (max-width: 980px) {
+            .features-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .planner-layout {
+                grid-template-columns: 1fr;
+            }
+            .navbar {
+                flex-wrap: wrap;
+            }
+            .nav-toggle-btn {
+                display: inline-flex;
+            }
+            .nav-links {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+                padding-top: 10px;
+                border-top: 2px dashed rgba(255, 212, 71, 0.45);
+            }
+            .nav-links.open {
+                display: flex;
+            }
+            .nav-links li {
+                width: 100%;
+            }
+            .nav-links button {
+                width: 100%;
+                justify-content: flex-start;
+                padding: 10px 14px;
+                font-size: 0.92rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                overflow-x: hidden;
+            }
+            .top-bar {
+                padding: 6px 12px;
+                font-size: 0.74rem;
+            }
+            .logo {
+                white-space: normal;
+                flex: 1;
+                min-width: 0;
+                font-size: 0.9rem;
+                line-height: 1.35;
+            }
+            .intro-modal-card {
+                width: 94vw;
+                height: auto;
+                max-height: 80vh;
+                aspect-ratio: 16 / 9;
+                padding: 10px;
+            }
+            .hero-banner {
+                min-height: auto;
+                padding: 26px 14px 72px;
+            }
+            .hero-frame {
+                padding: 22px 16px;
+            }
+            .hero-title {
+                font-size: 1.42rem;
+            }
+            .hero-subtitle {
+                font-size: 0.84rem;
+                padding: 6px 12px;
+            }
+            .hero-actions {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .hero-hint-btn,
+            .hero-secondary-btn {
+                width: 100%;
+                justify-content: center;
+                font-size: 0.88rem;
+            }
+            .arrow-btn {
+                top: auto;
+                bottom: 14px;
+                transform: none;
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+            .arrow-left { left: 16px; }
+            .arrow-right { right: 16px; }
+            .container {
+                padding: 0 14px;
+            }
+            .container.has-content {
+                margin: 18px auto 0;
+                padding-bottom: 104px;
+            }
+            .panel-header-bar {
+                padding: 12px 14px;
+            }
+            .section-title {
+                font-size: 1.28rem;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            #yizhuVillageMap {
+                height: 290px;
+            }
+            .chatbot-widget {
+                right: 12px;
+                left: 12px;
+                bottom: 12px;
+                pointer-events: none;
+            }
+            .chatbot-widget > * {
+                pointer-events: auto;
+            }
+            .chatbot-toggle {
+                padding: 8px 12px;
+                font-size: 0.78rem;
+            }
+            .chat-window {
+                width: 100%;
+                max-width: 100%;
+                max-height: 74vh;
+                overflow-y: auto;
+            }
+            .chat-messages {
+                height: 180px;
+            }
+            footer {
+                padding: 14px 14px 72px;
+                font-size: 0.74rem;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .quiz-card {
+                padding: 20px 16px;
+            }
+            .quiz-question {
+                font-size: 1.08rem;
+            }
+            .score-row {
+                grid-template-columns: 94px 1fr 42px;
+            }
+        }
+    </style>
+</head>
+<body class="home-mode">
+
+    <div id="introModal" class="intro-modal-backdrop" role="dialog" aria-modal="true" aria-label="前導片視窗" aria-hidden="true">
+        <div class="intro-modal-card">
+            <button type="button" class="intro-close-btn" onclick="closeIntroModal()" aria-label="關閉前導片">×</button>
+            <div class="intro-media-box">
+                <video id="introVideo" class="intro-video" playsinline controls></video>
+            </div>
+        </div>
+    </div>
+
+    <div class="top-bar">
+        <div class="weather-info">
+            <span><i class="fa-solid fa-location-dot"></i> <span id="wxLoc" style="border:none;padding:0;background:none;">嘉義縣義竹鄉</span></span>
+            <span><i class="fa-solid fa-temperature-half"></i> <span id="wxTemp" style="border:none;padding:0;background:none;">21°C</span></span>
+            <span><i class="fa-solid fa-cloud-rain"></i> <span id="wxRain" style="border:none;padding:0;background:none;">降雨機率 10%</span></span>
+            <span><i class="fa-solid fa-wind"></i> <span id="wxAqi" style="border:none;padding:0;background:none;">AQI 38・良好</span></span>
+        </div>
+        <div class="lang-switch">
+            <button type="button" id="langToggleBtn" onclick="toggleLanguage()">繁體中文 / EN</button>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <div class="logo" onclick="switchPage('home')">
+            <span class="wand-icon" title="摸摸魔法杖看看！"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+            <span>撿到魔法地圖後，不小心玩遍義竹了！</span>
+        </div>
+        <button type="button" id="navToggleBtn" class="nav-toggle-btn" onclick="toggleMobileNav()" aria-label="切換導覽選單" aria-expanded="false" aria-controls="mainNavLinks">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <ul class="nav-links" id="mainNavLinks">
+            <li><button type="button" id="nav-home" class="active" onclick="switchPage('home')">首頁</button></li>
+            <li><button type="button" id="nav-about" onclick="switchPage('about')">認識義竹</button></li>
+            <li><button type="button" id="nav-attractions" onclick="switchPage('attractions')">當地景點</button></li>
+            <li><button type="button" id="nav-festivals" onclick="switchPage('festivals')">慶典活動</button></li>
+            <li><button type="button" id="nav-quiz" onclick="switchPage('quiz')">旅遊人格測驗</button></li>
+        </ul>
+    </nav>
+
+    <section class="hero-banner slide-theme-0" id="heroBanner" onmouseenter="pauseAutoPlay()" onmouseleave="startAutoPlay()">
+        <!-- 8-bit 像素冒險世界地圖裝飾背景（不影響實景圖疊加） -->
+        <svg class="hero-pixel-scene" viewBox="0 0 1280 600" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- 像素星點 -->
+            <g fill="#ffd447">
+                <rect x="96" y="64" width="6" height="6"/>
+                <rect x="220" y="112" width="4" height="4" fill="#48d1ff"/>
+                <rect x="340" y="54" width="6" height="6"/>
+                <rect x="940" y="72" width="6" height="6" fill="#48d1ff"/>
+                <rect x="1080" y="110" width="8" height="8"/>
+                <rect x="1180" y="62" width="4" height="4" fill="#ffffff"/>
+                <rect x="148" y="210" width="4" height="4" fill="#ffffff"/>
+                <rect x="1140" y="236" width="6" height="6"/>
+            </g>
+            <!-- 遠景像素山巒剪影 -->
+            <polygon points="0,560 0,460 64,460 64,420 128,420 128,390 192,390 192,430 256,430 256,470 360,470 360,440 440,440 440,490 840,490 840,440 920,440 920,400 1000,400 1000,435 1090,435 1090,385 1170,385 1170,445 1280,445 1280,560" fill="#0d1736" opacity="0.85"/>
+            <!-- 像素古厝屋頂剪影 -->
+            <g fill="#1c2c5e">
+                <rect x="76" y="470" width="84" height="42"/>
+                <rect x="64" y="458" width="108" height="14" fill="#e83b4a" opacity="0.55"/>
+                <rect x="94" y="484" width="14" height="14" fill="#ffd447" opacity="0.75"/>
+                <rect x="128" y="484" width="14" height="14" fill="#ffd447" opacity="0.75"/>
+                <rect x="1088" y="468" width="96" height="44"/>
+                <rect x="1076" y="456" width="120" height="14" fill="#e83b4a" opacity="0.55"/>
+                <rect x="1108" y="482" width="14" height="14" fill="#ffd447" opacity="0.75"/>
+                <rect x="1146" y="482" width="14" height="14" fill="#ffd447" opacity="0.75"/>
+            </g>
+            <!-- 8-bit 像素地平線與冒險虛線路 -->
+            <rect x="0" y="512" width="1280" height="8" fill="#25b86a" opacity="0.38"/>
+            <path class="hero-pixel-trail" d="M 118 524 L 240 524 L 240 492 L 420 492 L 420 536 L 860 536 L 860 492 L 1060 492 L 1060 524 L 1168 524" fill="none" stroke="#ffd447" stroke-width="5" opacity="0.65"/>
+            <!-- 像素地標節點 -->
+            <rect x="234" y="486" width="12" height="12" fill="#ffd447"/>
+            <rect x="414" y="530" width="12" height="12" fill="#48d1ff"/>
+            <rect x="854" y="530" width="12" height="12" fill="#e83b4a"/>
+            <rect x="1054" y="486" width="12" height="12" fill="#25b86a"/>
+        </svg>
+
+        <button type="button" class="arrow-btn arrow-left" onclick="changeSlide(-1)" aria-label="上一張">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+
+        <div class="hero-frame">
+            <h1 class="hero-title" id="heroTitle">只是想普通的旅遊但為甚麼突然開始試煉了</h1>
+            <p class="hero-subtitle" id="heroSubtitle">漫步義竹・日常微旅｜Lv.1 佛系路人的小鎮徒步冒險</p>
+            <div class="hero-actions">
+                <button type="button" class="hero-hint-btn" onclick="triggerRandomEvent()">
+                    <i class="fa-solid fa-sparkles"></i> 翻閱魔法地圖提示
+                </button>
+                <button type="button" class="hero-secondary-btn" onclick="openIntroModal()">
+                    <i class="fa-solid fa-play"></i> 重播前導片
+                </button>
+            </div>
+            <div class="carousel-dots" id="carouselDots"></div>
+        </div>
+
+        <button type="button" class="arrow-btn arrow-right" onclick="changeSlide(1)" aria-label="下一張">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </section>
+
+    <main class="container" id="mainContainer">
+        <section id="page-home" class="page-panel">
+            <div id="homeTipWrapper" style="display: none; padding-top: 16px;">
+                <div class="panel-header-bar">
+                    <h2 class="section-title" style="margin-bottom: 0;">魔法地圖提示</h2>
+                    <button type="button" class="back-home-btn" onclick="clearHomeTip()">收合提示</button>
+                </div>
+                <div class="event-box" style="margin-top: 0;">
+                    <strong>魔法地圖提示：</strong><span id="routeTipBox">內容待定</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-about" class="page-panel">
+            <div class="panel-header-bar">
+                <h2 class="section-title" style="margin-bottom: 0;">認識義竹</h2>
+                <button type="button" class="back-home-btn" onclick="switchPage('home')">← 回到首頁</button>
+            </div>
+            <div class="sub-tabs" id="aboutTabs">
+                <button type="button" class="sub-tab-btn active" data-tab="history" onclick="switchAboutTab('history')">
+                    <i class="fa-solid fa-landmark"></i> 歷史文化
+                </button>
+                <button type="button" class="sub-tab-btn" data-tab="map" onclick="switchAboutTab('map')">
+                    <i class="fa-solid fa-map"></i> 鄉村地圖
+                </button>
+                <button type="button" class="sub-tab-btn" data-tab="transport" onclick="switchAboutTab('transport')">
+                    <i class="fa-solid fa-bus"></i> 交通指引
+                </button>
+            </div>
+            <div id="aboutContent"></div>
+        </section>
+
+        <section id="page-attractions" class="page-panel">
+            <div class="panel-header-bar">
+                <h2 class="section-title" style="margin-bottom: 0;">當地景點</h2>
+                <button type="button" class="back-home-btn" onclick="switchPage('home')">← 回到首頁</button>
+            </div>
+            <div class="sub-tabs" id="attractionTabs">
+                <button type="button" class="sub-tab-btn active" data-tab="list" onclick="switchAttractionTab('list')">
+                    <i class="fa-solid fa-camera-retro"></i> 景點列表與詳細資訊
+                </button>
+                <button type="button" class="sub-tab-btn" data-tab="planner" onclick="switchAttractionTab('planner')">
+                    <i class="fa-solid fa-person-walking"></i> 智慧行程規劃（步行距離／時間）
+                </button>
+            </div>
+            <div id="attractionsContent"></div>
+        </section>
+
+        <section id="page-festivals" class="page-panel">
+            <div class="panel-header-bar">
+                <h2 class="section-title" style="margin-bottom: 0;">慶典活動</h2>
+                <button type="button" class="back-home-btn" onclick="switchPage('home')">← 回到首頁</button>
+            </div>
+            <div id="festivalsContent"></div>
+        </section>
+
+        <section id="page-quiz" class="page-panel">
+            <div class="panel-header-bar">
+                <h2 class="section-title" style="margin-bottom: 0;">旅遊人格測驗</h2>
+                <button type="button" class="back-home-btn" onclick="switchPage('home')">← 回到首頁</button>
+            </div>
+            <div id="quizContainer" class="quiz-wrap"></div>
+        </section>
+    </main>
+
+    <div class="chatbot-widget">
+        <div id="npcPanel" class="chat-window" style="display: none;">
+            <div class="chat-header">
+                <div class="chat-header-title">
+                    <i class="fa-solid fa-compass"></i>
+                    <span>義竹嚮導 NPC 對話室</span>
+                </div>
+                <div class="chat-header-actions">
+                    <button type="button" class="chat-mini-btn" onclick="resetNpcChat()">清空</button>
+                    <button type="button" class="chat-mini-btn" onclick="toggleNpcPanel()">收合</button>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-msg bot">
+                    歡迎來到義竹！你可以直接輸入關鍵字查詢，或點選下方分類查看 faq.csv 的常見問答。
+                </div>
+            </div>
+
+            <div class="chat-menu-area">
+                <div class="chat-search-row">
+                    <input type="text" id="faqSearchInput" class="chat-search-input" placeholder="輸入關鍵字（例如：公車、桑椹、開放時間）" onkeydown="if(event.key==='Enter') searchFaqKeyword()">
+                    <button type="button" class="back-category-btn" onclick="searchFaqKeyword()">搜尋</button>
+                </div>
+                <div class="chat-menu-top">
+                    <span class="chat-menu-label" id="chatMenuLabel">請選擇想問的分類：</span>
+                    <button type="button" id="backCategoryBtn" class="back-category-btn" style="display: none;" onclick="showCategoryMenu()">
+                        ← 返回分類
+                    </button>
+                </div>
+
+                <div id="categoryMenu" class="category-grid"></div>
+                <div id="questionMenu" class="question-list" style="display: none;"></div>
+            </div>
+        </div>
+
+        <button type="button" class="chatbot-toggle" onclick="toggleNpcPanel()">
+            <i class="fa-solid fa-robot"></i> 嚮導 NPC (問答機器人)
+        </button>
+    </div>
+
+    <footer>
+        <p>漫步義竹・日常微旅</p>
+    </footer>
+
+    <script>
+        const PHP_CSV_PAYLOAD = {"data":{"personaTypes":[{"ersona_id":"1","code":"CHRONICLER","name_zh":"古厝編年史官","name_en":"Historic House Chronicler","description_zh":"你總在老屋的木紋與磚縫之間，聽見一個家族的過往。","description_en":"Between the wood grain and brick crevices of old houses, you hear the past of a family.","image_path":"/images/persona/chronicler.png"},{"ersona_id":"2","code":"ARTISAN","name_zh":"魔導畫師","name_en":"Mage Artisan","description_zh":"光落在牆上的那一刻，對你來說就是一幅還沒被畫下的畫。","description_en":"The moment light falls upon a wall, to you it is an unpainted masterpiece.","image_path":"/images/persona/artisan.png"},{"ersona_id":"3","code":"MERCHANT","name_zh":"味覺商人","name_en":"Taste Merchant","description_zh":"你相信一個小鎮最誠實的地圖，藏在冒著熱氣的攤位與排隊的人龍裡。","description_en":"You believe a town\u0027s most honest map is hidden among steaming stalls and queuing crowds.","image_path":"/images/persona/merchant.png"},{"ersona_id":"4","code":"ADVENTURER","name_zh":"街區遊俠","name_en":"District Adventurer","description_zh":"你的旅程沒有劇本，動起來、玩起來，才算真正來過義竹。","description_en":"Your journey has no script; moving around and jumping into local fun is how you truly experience Yizhu.","image_path":"/images/persona/adventurer.png"}],"questions":[{"uestion_id":"1","question_zh":"午後你在一趟小旅行中遇到下雨，你會？","question_en":"If it suddenly rains during your afternoon trip, what would you do?","sort_order":"1"},{"uestion_id":"2","question_zh":"出發前，行李箱裡你最不想忘記帶的是？","question_en":"Before setting off, what is the one item you definitely don\u0027t want to forget in your bag?","sort_order":"2"},{"uestion_id":"3","question_zh":"抵達小鎮的午後，你手上的地圖只畫了一個圈，你會？","question_en":"Arriving in town in the afternoon with only a circle drawn on your map, what do you do?","sort_order":"3"},{"uestion_id":"4","question_zh":"回家後，你最常跟朋友提起的是哪一段？","question_en":"After getting home, which part of the trip do you tell friends about most often?","sort_order":"4"},{"uestion_id":"5","question_zh":"替這趟旅程取個名字，你會取？","question_en":"If you were to name this trip, what title would you choose?","sort_order":"5"}],"options":[{"ption_id":"1","question_id":"1","persona_id":"4","option_zh":"在屋簷下和旁邊的人聊了起來，等雨停","option_en":"Chat with someone beside you under the eaves while waiting for the rain to stop","sort_order":"1"},{"ption_id":"2","question_id":"1","persona_id":"1","option_zh":"躲進附近的屋子，順便看看裡面的擺設","option_en":"Step into a nearby house for shelter and take a look at the interior","sort_order":"2"},{"ption_id":"3","question_id":"1","persona_id":"2","option_zh":"拿出手機，把雨中的街景拍下來","option_en":"Take out your phone and snap photos of the rainy street scene","sort_order":"3"},{"ption_id":"4","question_id":"1","persona_id":"3","option_zh":"找最近的小店躲雨，順手點點東西來吃","option_en":"Duck into the nearest eatery and order something warm to eat","sort_order":"4"},{"ption_id":"5","question_id":"2","persona_id":"3","option_zh":"一個能裝東西的袋子","option_en":"A tote bag ready to carry things","sort_order":"1"},{"ption_id":"6","question_id":"2","persona_id":"4","option_zh":"一雙好走的鞋","option_en":"A pair of comfortable walking shoes","sort_order":"2"},{"ption_id":"7","question_id":"2","persona_id":"1","option_zh":"一本隨手帶的書","option_en":"A book you always keep handy","sort_order":"3"},{"ption_id":"8","question_id":"2","persona_id":"2","option_zh":"一台相機或一支筆","option_en":"A camera or a pen","sort_order":"4"},{"ption_id":"9","question_id":"3","persona_id":"3","option_zh":"循著香味走，哪家人多就停下來","option_en":"Follow the aroma and stop wherever there\u0027s a crowd","sort_order":"1"},{"ption_id":"10","question_id":"3","persona_id":"1","option_zh":"找一條看起來最有故事的老巷走進去","option_en":"Walk into the old alley that looks full of stories","sort_order":"2"},{"ption_id":"11","question_id":"3","persona_id":"4","option_zh":"看看附近的人都在做什麼，過去湊個熱鬧","option_en":"See what locals are doing nearby and join in the fun","sort_order":"3"},{"ption_id":"12","question_id":"3","persona_id":"2","option_zh":"停在一面有意思的牆前拍照，再決定方向","option_en":"Stop to photograph an interesting wall before deciding where to go","sort_order":"4"},{"ption_id":"13","question_id":"4","persona_id":"1","option_zh":"聽當地人講起以前的事","option_en":"Listening to locals share stories about the past","sort_order":"1"},{"ption_id":"14","question_id":"4","persona_id":"2","option_zh":"某個空間裡光線很好看的那一刻","option_en":"The moment the light fell beautifully inside a space","sort_order":"2"},{"ption_id":"15","question_id":"4","persona_id":"4","option_zh":"跟不認識的人聊得很開，一起玩到天黑","option_en":"Hitting it off with strangers and hanging out until dark","sort_order":"3"},{"ption_id":"16","question_id":"4","persona_id":"3","option_zh":"排隊買到一份好吃的東西","option_en":"Waiting in line and finally getting a delicious bite","sort_order":"4"},{"ption_id":"17","question_id":"5","persona_id":"4","option_zh":"「每一站都是新的」","option_en":"\u0027Every Stop Is Something New\u0027","sort_order":"1"},{"ption_id":"18","question_id":"5","persona_id":"1","option_zh":"「藏在巷子裡的時間」","option_en":"\u0027Time Hidden in the Alleys\u0027","sort_order":"2"},{"ption_id":"19","question_id":"5","persona_id":"2","option_zh":"「光與牆之間」","option_en":"\u0027Between Light and Walls\u0027","sort_order":"3"},{"ption_id":"20","question_id":"5","persona_id":"3","option_zh":"「慢慢吃完的一天」","option_en":"\u0027A Day Savored Bite by Bite\u0027","sort_order":"4"}],"personaAttractions":[{"ersona_id":"1","attraction_id":"1","rank_no":"1"},{"ersona_id":"1","attraction_id":"3","rank_no":"2"},{"ersona_id":"1","attraction_id":"12","rank_no":"3"},{"ersona_id":"2","attraction_id":"2","rank_no":"1"},{"ersona_id":"2","attraction_id":"9","rank_no":"2"},{"ersona_id":"3","attraction_id":"4","rank_no":"1"},{"ersona_id":"3","attraction_id":"7","rank_no":"2"},{"ersona_id":"3","attraction_id":"8","rank_no":"3"},{"ersona_id":"3","attraction_id":"10","rank_no":"4"},{"ersona_id":"3","attraction_id":"6","rank_no":"5"},{"ersona_id":"3","attraction_id":"9","rank_no":"6"},{"ersona_id":"4","attraction_id":"5","rank_no":"1"},{"ersona_id":"4","attraction_id":"11","rank_no":"2"}],"attractions":[{"ttraction_id":"1","name_zh":"翁清江古厝","name_en":"Weng Qing-Jiang Historic House","category":"古厝","description_zh":"義竹當地最具代表性的日治時期歷史建築之一，完美展示了傳統閩南紅磚建築與日式西洋洋樓相結合的「洋樓式大宅」風格。","description_en":"One of the most representative Japanese-era historical buildings in Yizhu, featuring a blend of traditional Minnan red-brick architecture and Western baroque style.","address":"624嘉義縣義竹鄉義竹村義竹261號","address_en":"No. 261, Yizhu, Yizhu Vil., Yizhu Township, Chiayi County 624, Taiwan","latitude":"23.33401785","longitude":"120.2439366","visit_minutes":"45","open_hours":"全天開放（外觀參觀）","ticket_info":"免費參觀","image_path":"/images/attractions/weng_qing_jiang.jpg"},{"ttraction_id":"2","name_zh":"天來美術館","name_en":"Tian-Lai Art Museum","category":"文創","description_zh":"由在地舊老宅改造而成的文化美學空間，定期規劃與常設各式藝術展覽，融合老屋歷史質感與現代藝術。","description_en":"A cultural space converted from an old house, showcasing local art exhibitions and modern aesthetic works.","address":"624001嘉義縣義竹鄉義竹村84號","address_en":"No. 84, Yizhu Vil., Yizhu Township, Chiayi County 624001, Taiwan","latitude":"23.33718431","longitude":"120.2472651","visit_minutes":"60","open_hours":"09:00 - 17:00 (週一休館)","ticket_info":"免費參觀","image_path":"/images/attractions/tian_lai.jpg"},{"ttraction_id":"3","name_zh":"翁岳生古宅（存德堂）","name_en":"Weng Yue-Sheng Ancestral Residence","category":"古厝","description_zh":"前司法院長翁岳生先生祖居，古色古香且維護良好的傳統閩南三合院建築，門匾刻有「存德堂」。","description_en":"Ancestral home of former Judicial Yuan President Weng Yue-Sheng, a well-preserved traditional Minnan courtyard home.","address":"嘉義縣義竹鄉Unnamed Road, 624","address_en":"Unnamed Road, Yizhu Township, Chiayi County 624, Taiwan","latitude":"23.33231385","longitude":"120.2417829","visit_minutes":"30","open_hours":"外觀全天開放","ticket_info":"免費參觀","image_path":"/images/attractions/weng_yue_sheng.jpg"},{"ttraction_id":"4","name_zh":"義竹鄉公有第一零售市場","name_en":"Yizhu Public Market No. 1","category":"生活空間","description_zh":"在地居民採買與生活的核心場所，集結眾多歷史悠久的鄉土食材與傳承數代的古早味傳統老攤位。","description_en":"The traditional local market serving as the community center for fresh produce and nostalgic local snacks.","address":"624嘉義縣義竹鄉 ３８９−２","address_en":"No. 389-2, Yizhu Township, Chiayi County 624, Taiwan","latitude":"23.3353136","longitude":"120.2440204","visit_minutes":"40","open_hours":"06:00 - 13:00","ticket_info":"免費入場","image_path":"/images/attractions/market.jpg"},{"ttraction_id":"5","name_zh":"義竹國小","name_en":"Yizhu Elementary School","category":"歷史文化","description_zh":"創校歷史悠久的基層教育學府，校園綠樹成蔭、環境樸實典雅，陪伴世代義竹人度過童年。","description_en":"A historic elementary school surrounded by greenery, serving as a landmark of community memories.","address":"624嘉義縣義竹鄉六桂村208號","address_en":"No. 208, Liugui Vil., Yizhu Township, Chiayi County 624, Taiwan","latitude":"23.33611992","longitude":"120.2455974","visit_minutes":"30","open_hours":"校園開放時間依學校公告","ticket_info":"免費參觀","image_path":"/images/attractions/school.jpg"},{"ttraction_id":"6","name_zh":"義竹鄉農會","name_en":"Yizhu Farmers\u0027 Association","category":"生活空間","description_zh":"推動義竹在地農業發展的核心機關，協助推廣硬質玉米、虱目魚等產銷，為了解義竹農業實力的門戶。","description_en":"The agricultural hub promoting local specialties such as feed corn and milkfish.","address":"624嘉義縣義竹鄉仁里村421號","address_en":"No. 421, Renli Vil., Yizhu Township, Chiayi County 624, Taiwan","latitude":"23.33671324","longitude":"120.2434141","visit_minutes":"20","open_hours":"08:00 - 16:30 (週六日休息)","ticket_info":"免費參觀","image_path":"/images/attractions/fa.jpg"},{"ttraction_id":"7","name_zh":"翁氏魚捲","name_en":"Weng\u0027s Fish Roll","category":"美食","description_zh":"義竹家喻戶曉的古早味特產，嚴選新鮮魚肉內餡包裹炸至金黃酥脆，外酥內鮮。","description_en":"A famous local snack featuring deep-fried golden fish rolls with crisp skin and fresh filling.","address":"624嘉義縣義竹鄉六桂村238號之13","address_en":"No. 238-13, Liugui Vil., Yizhu Township, Chiayi County 624, Taiwan","latitude":"23.33566684","longitude":"120.2438616","visit_minutes":"20","open_hours":"07:00 - 13:00","ticket_info":"依餐點計價","image_path":"/images/attractions/fish_roll.jpg"},{"ttraction_id":"8","name_zh":"翁氏豆菜麵店","name_en":"Weng\u0027s Bean Sprout Noodles","category":"美食","description_zh":"市場內傳承數十載的老店，選用特製扁麵條搭配清脆豆芽菜與特製蒜泥醬汁，清爽蒜香十足。","description_en":"A traditional local eatery inside the market, famous for fresh cold noodles topped with bean sprouts and garlic sauce.","address":"624嘉義縣義竹鄉","address_en":"Yizhu Township, Chiayi County 624, Taiwan","latitude":"23.33637321","longitude":"120.244436","visit_minutes":"30","open_hours":"06:30 - 12:30","ticket_info":"依餐點計價","image_path":"/images/attractions/noodle.jpg"},{"ttraction_id":"9","name_zh":"生活空間","name_en":"Life Space Cafe","category":"文創","description_zh":"青年返鄉經營的複合式餐飲與文創空間，主打無負擔健康餐點、手作甜點與在地桑椹特調。","description_en":"A cozy cafe run by local youth, offering healthy light meals, coffee, and mulberry dessert specialties.","address":"624嘉義縣義竹鄉92之3號","address_en":"No. 92-3, Yizhu Township, Chiayi County 624, Taiwan","latitude":"23.33682636","longitude":"120.2471128","visit_minutes":"50","open_hours":"10:00 - 18:00 (週二休)","ticket_info":"低消一杯飲料或餐點","image_path":"/images/attractions/life_space.jpg"},{"ttraction_id":"10","name_zh":"玉芬餡肉蔥餅","name_en":"Yu-Fen Scallion Meat Pie","category":"美食","description_zh":"義竹高人氣銅板價點心，現包現煎，外皮金黃酥脆，內餡鮮美多汁、蔥香濃郁。","description_en":"Popular street food stall serving freshly fried scallion and minced pork pies with rich flavor.","address":"624嘉義縣義竹鄉六桂村172縣道153號","address_en":"No. 153, County Rd. 172, Liugui Vil., Yizhu Township, Chiayi County 624, Taiwan","latitude":"23.33734145","longitude":"120.2450168","visit_minutes":"15","open_hours":"14:00 - 18:00","ticket_info":"依餐點計價","image_path":"/images/attractions/pie.jpg"},{"ttraction_id":"11","name_zh":"王家祖厝球舍","name_en":"Wang Family Ancestral House Table Tennis Hall","category":"生活空間","description_zh":"位於天來美術館隔壁的在地運動與交流空間，提供居民與遊客輕鬆揮拍、體驗小鎮日常活力的去處。","description_en":"A local sports and community space located right next to the Tian-Lai Art Museum, offering a casual place to play table tennis and experience daily town life.","address":"624嘉義縣義竹鄉中央公路92號","address_en":"No. 92, Zhongyang Rd., Yizhu Township, Chiayi County 624, Taiwan","latitude":"23.33720726","longitude":"120.2470739","visit_minutes":"30","open_hours":"依現場或場館公告為準","ticket_info":"免費／依現場規定","image_path":"/images/attractions/table_tennis.jpg"},{"ttraction_id":"12","name_zh":"義竹圖書館","name_en":"Yizhu Township Library","category":"生活空間","description_zh":"義竹在地安靜舒適的閱讀與文化空間，館藏豐富並鄰近市區生活圈，適合散步途中歇腳、感受小鎮書香氣息。","description_en":"A quiet and comfortable local library near downtown Yizhu, perfect for taking a restful break and soaking in the town\u0027s reading culture.","address":"624嘉義縣義竹鄉六桂村238號","address_en":"No. 238, Liugui Vil., Yizhu Township, Chiayi County 624, Taiwan","latitude":"23.33609636","longitude":"120.2435131","visit_minutes":"40","open_hours":"依鄉立圖書館公告（週一休館）","ticket_info":"免費參觀","image_path":"/images/attractions/library.jpg"}],"distances":[{"rom_id":"1","to_id":"2","distance_m":"675","walk_minutes":"9","source":"google_map"},{"rom_id":"1","to_id":"3","distance_m":"375","walk_minutes":"5","source":"google_map"},{"rom_id":"1","to_id":"4","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"1","to_id":"5","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"1","to_id":"6","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"1","to_id":"7","distance_m":"375","walk_minutes":"5","source":"google_map"},{"rom_id":"1","to_id":"8","distance_m":"375","walk_minutes":"5","source":"google_map"},{"rom_id":"1","to_id":"9","distance_m":"675","walk_minutes":"9","source":"google_map"},{"rom_id":"1","to_id":"10","distance_m":"600","walk_minutes":"8","source":"google_map"},{"rom_id":"1","to_id":"11","distance_m":"675","walk_minutes":"9","source":"google_map"},{"rom_id":"1","to_id":"12","distance_m":"375","walk_minutes":"5","source":"google_map"},{"rom_id":"2","to_id":"1","distance_m":"675","walk_minutes":"9","source":"google_map"},{"rom_id":"2","to_id":"3","distance_m":"900","walk_minutes":"12","source":"google_map"},{"rom_id":"2","to_id":"4","distance_m":"525","walk_minutes":"7","source":"google_map"},{"rom_id":"2","to_id":"5","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"2","to_id":"6","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"2","to_id":"7","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"2","to_id":"8","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"2","to_id":"9","distance_m":"75","walk_minutes":"1","source":"google_map"},{"rom_id":"2","to_id":"10","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"2","to_id":"11","distance_m":"75","walk_minutes":"1","source":"google_map"},{"rom_id":"2","to_id":"12","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"3","to_id":"1","distance_m":"375","walk_minutes":"5","source":"google_map"},{"rom_id":"3","to_id":"2","distance_m":"900","walk_minutes":"12","source":"google_map"},{"rom_id":"3","to_id":"4","distance_m":"525","walk_minutes":"7","source":"google_map"},{"rom_id":"3","to_id":"5","distance_m":"825","walk_minutes":"11","source":"google_map"},{"rom_id":"3","to_id":"6","distance_m":"675","walk_minutes":"9","source":"google_map"},{"rom_id":"3","to_id":"7","distance_m":"600","walk_minutes":"8","source":"google_map"},{"rom_id":"3","to_id":"8","distance_m":"675","walk_minutes":"9","source":"google_map"},{"rom_id":"3","to_id":"9","distance_m":"900","walk_minutes":"12","source":"google_map"},{"rom_id":"3","to_id":"10","distance_m":"975","walk_minutes":"13","source":"google_map"},{"rom_id":"3","to_id":"11","distance_m":"900","walk_minutes":"12","source":"google_map"},{"rom_id":"3","to_id":"12","distance_m":"600","walk_minutes":"8","source":"google_map"},{"rom_id":"4","to_id":"1","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"4","to_id":"2","distance_m":"525","walk_minutes":"7","source":"google_map"},{"rom_id":"4","to_id":"3","distance_m":"525","walk_minutes":"7","source":"google_map"},{"rom_id":"4","to_id":"5","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"4","to_id":"6","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"4","to_id":"7","distance_m":"75","walk_minutes":"1","source":"google_map"},{"rom_id":"4","to_id":"8","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"4","to_id":"9","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"4","to_id":"10","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"4","to_id":"11","distance_m":"525","walk_minutes":"7","source":"google_map"},{"rom_id":"4","to_id":"12","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"5","to_id":"1","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"5","to_id":"2","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"5","to_id":"3","distance_m":"825","walk_minutes":"11","source":"google_map"},{"rom_id":"5","to_id":"4","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"5","to_id":"6","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"5","to_id":"7","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"5","to_id":"8","distance_m":"75","walk_minutes":"1","source":"google_map"},{"rom_id":"5","to_id":"9","distance_m":"150","walk_minutes":"2","source":"google_map"},{"rom_id":"5","to_id":"10","distance_m":"150","walk_minutes":"2","source":"google_map"},{"rom_id":"5","to_id":"11","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"5","to_id":"12","distance_m":"150","walk_minutes":"2","source":"google_map"},{"rom_id":"6","to_id":"1","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"6","to_id":"2","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"6","to_id":"3","distance_m":"675","walk_minutes":"9","source":"google_map"},{"rom_id":"6","to_id":"4","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"6","to_id":"5","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"6","to_id":"7","distance_m":"150","walk_minutes":"2","source":"google_map"},{"rom_id":"6","to_id":"8","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"6","to_id":"9","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"6","to_id":"10","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"6","to_id":"11","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"6","to_id":"12","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"7","to_id":"1","distance_m":"375","walk_minutes":"5","source":"google_map"},{"rom_id":"7","to_id":"2","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"7","to_id":"3","distance_m":"600","walk_minutes":"8","source":"google_map"},{"rom_id":"7","to_id":"4","distance_m":"75","walk_minutes":"1","source":"google_map"},{"rom_id":"7","to_id":"5","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"7","to_id":"6","distance_m":"150","walk_minutes":"2","source":"google_map"},{"rom_id":"7","to_id":"8","distance_m":"150","walk_minutes":"2","source":"google_map"},{"rom_id":"7","to_id":"9","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"7","to_id":"10","distance_m":"375","walk_minutes":"5","source":"google_map"},{"rom_id":"7","to_id":"11","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"7","to_id":"12","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"8","to_id":"1","distance_m":"375","walk_minutes":"5","source":"google_map"},{"rom_id":"8","to_id":"2","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"8","to_id":"3","distance_m":"675","walk_minutes":"9","source":"google_map"},{"rom_id":"8","to_id":"4","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"8","to_id":"5","distance_m":"75","walk_minutes":"1","source":"google_map"},{"rom_id":"8","to_id":"6","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"8","to_id":"7","distance_m":"150","walk_minutes":"2","source":"google_map"},{"rom_id":"8","to_id":"9","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"8","to_id":"10","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"8","to_id":"11","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"8","to_id":"12","distance_m":"150","walk_minutes":"2","source":"google_map"},{"rom_id":"9","to_id":"1","distance_m":"675","walk_minutes":"9","source":"google_map"},{"rom_id":"9","to_id":"2","distance_m":"75","walk_minutes":"1","source":"google_map"},{"rom_id":"9","to_id":"3","distance_m":"900","walk_minutes":"12","source":"google_map"},{"rom_id":"9","to_id":"4","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"9","to_id":"5","distance_m":"150","walk_minutes":"2","source":"google_map"},{"rom_id":"9","to_id":"6","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"9","to_id":"7","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"9","to_id":"8","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"9","to_id":"10","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"9","to_id":"11","distance_m":"75","walk_minutes":"1","source":"google_map"},{"rom_id":"9","to_id":"12","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"10","to_id":"1","distance_m":"600","walk_minutes":"8","source":"google_map"},{"rom_id":"10","to_id":"2","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"10","to_id":"3","distance_m":"975","walk_minutes":"13","source":"google_map"},{"rom_id":"10","to_id":"4","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"10","to_id":"5","distance_m":"150","walk_minutes":"2","source":"google_map"},{"rom_id":"10","to_id":"6","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"10","to_id":"7","distance_m":"375","walk_minutes":"5","source":"google_map"},{"rom_id":"10","to_id":"8","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"10","to_id":"9","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"10","to_id":"11","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"10","to_id":"12","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"11","to_id":"1","distance_m":"675","walk_minutes":"9","source":"google_map"},{"rom_id":"11","to_id":"2","distance_m":"75","walk_minutes":"1","source":"google_map"},{"rom_id":"11","to_id":"3","distance_m":"900","walk_minutes":"12","source":"google_map"},{"rom_id":"11","to_id":"4","distance_m":"525","walk_minutes":"7","source":"google_map"},{"rom_id":"11","to_id":"5","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"11","to_id":"6","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"11","to_id":"7","distance_m":"450","walk_minutes":"6","source":"google_map"},{"rom_id":"11","to_id":"8","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"11","to_id":"9","distance_m":"75","walk_minutes":"1","source":"google_map"},{"rom_id":"11","to_id":"10","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"11","to_id":"12","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"12","to_id":"1","distance_m":"375","walk_minutes":"5","source":"google_map"},{"rom_id":"12","to_id":"2","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"12","to_id":"3","distance_m":"600","walk_minutes":"8","source":"google_map"},{"rom_id":"12","to_id":"4","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"12","to_id":"5","distance_m":"150","walk_minutes":"2","source":"google_map"},{"rom_id":"12","to_id":"6","distance_m":"300","walk_minutes":"4","source":"google_map"},{"rom_id":"12","to_id":"7","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"12","to_id":"8","distance_m":"150","walk_minutes":"2","source":"google_map"},{"rom_id":"12","to_id":"9","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"12","to_id":"10","distance_m":"225","walk_minutes":"3","source":"google_map"},{"rom_id":"12","to_id":"11","distance_m":"300","walk_minutes":"4","source":"google_map"}],"historyArticles":[{"rticle_id":"1","category":"古厝","title_zh":"翁清江古厝：洋樓與閩南大宅的時代交融","title_en":"Weng Qing-Jiang House: A Fusion of Western and Minnan Architecture","content_zh":"義竹當地最具代表性的日治時期歷史建築之一，展示了傳統閩南紅磚與日式西洋洋樓的和諧共存","content_en":"One of the iconic historical structures in Yizhu, blending Minnan red bricks with Western architectural elements...","image_path":"/images/articles/weng_house.jpg","sort_order":"1"},{"rticle_id":"2","category":"古厝","title_zh":"翁岳生祖居存德堂：書香世家的人文底蘊","title_en":"Cun-De Tang: The Ancestral Home of Weng Yue-Sheng","content_zh":"前司法院長翁岳生先生的祖居，傳統三合院結構完好，透出濃厚的傳統儒學與地方世家氣息","content_en":"The residence of former Judicial Yuan President Weng Yue-Sheng, showing rich local heritage...","image_path":"/images/articles/cunde_tang.jpg","sort_order":"2"},{"rticle_id":"3","category":"故事","title_zh":"義竹鴿笖風情：鴿子背負的庄頭榮耀","title_en":"Pigeon Racing Heritage of Yizhu","content_zh":"義竹傳承多年的賽鴿笖文化，結合了鄉村動能與傳統庄頭之間的友情對抗","content_en":"The traditional pigeon whistle competition unique to Yizhu\u0027s agricultural community...","image_path":"/images/articles/pigeon.jpg","sort_order":"3"}],"transportRoutes":[{"oute_id":"1","transport_type":"公車","route_name":"嘉義客運 7201 (嘉義-布袋)","origin":"嘉義火車站 / 高鐵嘉義站","destination":"義竹公車站","description_zh":"搭乘嘉義客運 7201 路線，於義竹站下車即可抵達市區核心，徒步漫遊古厝群。","description_en":"Take Chiayi Bus 7201 from Chiayi Station and get off at Yizhu Stop.","info_url":"https://www.cybus.gov.tw"},{"oute_id":"2","transport_type":"公車","route_name":"新營客運 棕幹線 / 棕 4 線","origin":"台鐵新營站 / 新營轉運站","destination":"義竹站","description_zh":"於台鐵新營站下車後，至新營轉運站搭乘棕幹線或棕4線公車前往義竹，班次密集便利。","description_en":"Take Xinying Bus Brown Line from Xinying Railway Station to Yizhu.","info_url":"http://www.singingbus.com.tw"},{"oute_id":"3","transport_type":"火車","route_name":"台鐵縱貫線轉乘路線","origin":"各地的台鐵車站","destination":"新營火車站","description_zh":"搭乘台鐵列車至新營火車站下車，出站轉乘新營客運棕幹線公車約 15 分鐘即可抵達義竹。","description_en":"Take TRA train to Xinying Railway Station, then transfer to Xinying Bus Brown Line.","info_url":"https://www.tip.gov.tw"},{"oute_id":"4","transport_type":"自行開車","route_name":"國道 1 號 (中山高) 路線","origin":"國道 1 號新營交流道","destination":"義竹鄉公所 / 義竹市區","description_zh":"由國道 1 號下新營交流道，往鹽水方向銜接台 19 線省道，直行約 10 分鐘即可跨過八掌溪跨江大橋進入義竹。","description_en":"Exit National Freeway 1 at Xinying Interchange, follow Provincial Highway 19 toward Yizhu.","info_url":"https://1968.freeway.gov.tw"},{"oute_id":"5","transport_type":"自行開車","route_name":"快速道路 台 82 線路線","origin":"台 82 線朴子/鹿草交流道","destination":"義竹鄉","description_zh":"走台 82 線東西向快速道路下交流道後，接縣道 163 或台 19 線往南行駛即可抵達義竹鄉境內。","description_en":"Take Express Route 82, exit at Puzi/Lucao, and take County Road 163 south to Yizhu.","info_url":"https://thb.gov.tw"},{"oute_id":"6","transport_type":"機車","route_name":"省道台 19 線 / 縣道 163 線機車漫遊路線","origin":"嘉義市區 / 鹽水市區 / 朴子市區","destination":"義竹鄉市區 / 各主要景點","description_zh":"騎乘機車可沿台 19 線（經八掌溪橋進入義竹）或縣道 163 線行駛。機車機動性高、巷弄通行方便，非常適合穿梭於義竹古厝群與在地小吃老攤之間。","description_en":"Scooter route along Provincial Highway 19 or County Road 163. Ideal for navigating narrow alleys between historic sites and local food stalls.","info_url":"https://thb.gov.tw"}],"festivals":[{"estival_id":"1","name_zh":"義竹鴿笖文化節","name_en":"Yizhu Pigeon Whistle Festival","start_month":"4","end_month":"5","description_zh":"義竹傳承數百年的賽鴿笖活動，鴿子背載木製笖笛飛翔發出清亮聲響，盛況空前。","description_en":"Centuries-old traditional pigeon whistle competition in Yizhu.","venue_attraction_id":"","venue_note":"義竹鄉各主要村落聚落與農田空地","info_url":"https://www.cyhg.gov.tw","month":"4–5月","location":"義竹鄉各主要村落聚落與農田空地"},{"estival_id":"2","name_zh":"義竹桑椹節","name_en":"Yizhu Mulberry Festival","start_month":"4","end_month":"4","description_zh":"推廣義竹特產桑椹，提供採果體驗、桑椹特調試飲與在地農特產品展售。","description_en":"Annual festival celebrating mulberry harvest with picking experiences.","venue_attraction_id":"6","venue_note":"義竹鄉農會及周邊桑椹果園","info_url":"https://www.yizhu.gov.tw","month":"4月","location":"義竹鄉農會及周邊桑椹果園"},{"estival_id":"3","name_zh":"義竹鱻樂節","name_en":"Yizhu Fishery Culture Festival","start_month":"10","end_month":"11","description_zh":"推廣義竹優質水產（如虱目魚、鱸魚），包含鮮魚料理品嚐、漁業體驗活動。","description_en":"Celebration of local aquaculture with seafood tasting and activities.","venue_attraction_id":"4","venue_note":"義竹第一公有零售市場周邊廣場","info_url":"https://www.yizhu.gov.tw","month":"10–11月","location":"義竹第一公有零售市場周邊廣場"}],"faqs":[{"aq_id":"1","category":"交通","question_zh":"請問搭乘大眾運輸要如何前往義竹？","question_en":"How to reach Yizhu by public transport?","answer_zh":"可搭乘台鐵至新營火車站，出站後轉乘新營客運棕幹線公車，約15分鐘即可抵達義竹市區。","answer_en":"Take TRA train to Xinying Station, then transfer to Xinying Bus Brown Line.","is_hot":"1","sort_order":"1"},{"aq_id":"2","category":"開放時間","question_zh":"翁清江古厝與存德堂可以進入內部參觀嗎？","question_en":"Can visitors enter inside the historic houses?","answer_zh":"古厝多數為私人住宅與家族維護空間，目前以建築外觀與庭園建築美學賞析為主，請勿任意闖入私宅。","answer_en":"Most historic homes are private residences. Visitors are encouraged to admire from outside.","is_hot":"1","sort_order":"2"},{"aq_id":"3","category":"美食","question_zh":"義竹有什麼必吃的在地特色美食？","question_en":"What are the must-try local delicacies in Yizhu?","answer_zh":"推薦義竹第一市場內的翁氏豆菜麵、翁氏魚捲，以及下午時段的玉芬餡肉蔥餅與在地桑椹特調。","answer_en":"Try Weng\u0027s Bean Sprout Noodles, Fish Rolls, and Scallion Meat Pies inside the local market.","is_hot":"1","sort_order":"3"}]},"missingFiles":[],"assets":{"heroImages":["images/IMG_001.jpg","images/IMG_002.jpg","images/IMG_003.jpg"],"introVideo":"images/youtube.mp4","personaImages":{}}};
+
+        const slides = [
+            {
+                title: '只是想普通的旅遊但為甚麼突然開始試煉了',
+                subtitle: '漫步義竹・日常微旅｜Lv.1 佛系路人的小鎮徒步冒險'
+            },
+            {
+                title: '只是想普通的旅遊但為甚麼突然開始試煉了',
+                subtitle: '探索歷史古厝、在地美食與鄉間慢旅'
+            },
+            {
+                title: '只是想普通的旅遊但為甚麼突然開始試煉了',
+                subtitle: '翻開魔法地圖，規劃你的專屬義竹散步路線'
+            }
+        ];
+
+        let currentSlide = 0;
+        let eventIndex = 0;
+        let autoPlayTimer = null;
+        let resolvedImages = [];
+        let resolvedVideoSrc = '';
+        let currentLang = 'zh';
+        let currentAboutTab = 'history';
+        let currentAttractionTab = 'list';
+        let selectedAttractionCategory = '全部';
+        let plannedRouteIds = [];
+        let routeLockStart = true;
+        let routeOptimizationNotice = '';
+        let villageMapInstance = null;
+
+        /* ==========================================================
+           全網頁翻譯：字典 + localStorage 快取 + 背景分批翻譯
+           ========================================================== */
+
+        const I18N_DICT = {
+            '撿到魔法地圖後，不小心玩遍義竹了！ | 漫步義竹・日常微旅': 'Found a Magic Map & Explored Yizhu! | Daily Micro-Trip',
+            '撿到魔法地圖後，不小心玩遍義竹了！': 'Found a Magic Map & Explored Yizhu!',
+            '首頁': 'Home',
+            '認識義竹': 'About Yizhu',
+            '當地景點': 'Attractions',
+            '慶典活動': 'Festivals',
+            '旅遊人格測驗': 'Travel Quiz',
+            '只是想普通的旅遊但為甚麼突然開始試煉了': 'Just Wanted a Normal Trip—Why Did the Trial Start?',
+            '漫步義竹・日常微旅｜Lv.1 佛系路人的小鎮徒步冒險': 'Yizhu Micro-Trip | Lv.1 Laid-Back Town Walking Quest',
+            '探索歷史古厝、在地美食與鄉間慢旅': 'Explore Historic Houses, Local Eats & Slow Countryside',
+            '翻開魔法地圖，規劃你的專屬義竹散步路線': 'Flip the Magic Map & Plan Your Yizhu Walk',
+            '翻閱魔法地圖提示': 'Magic Map Hint',
+            '重播前導片': 'Replay Intro',
+            '魔法地圖提示': 'Magic Map Hint',
+            '收合提示': 'Hide Hint',
+            '魔法地圖提示：': 'Magic Map Hint: ',
+            '← 回到首頁': '← Back to Home',
+            '歷史文化': 'History & Culture',
+            '鄉村地圖': 'Village Map',
+            '交通指引': 'Transport',
+            '景點列表與詳細資訊': 'Attractions & Details',
+            '智慧行程規劃（步行距離／時間）': 'Smart Planner (Walk Distance / Time)',
+            '義竹嚮導 NPC 對話室': 'Yizhu Guide NPC Chat',
+            '嚮導 NPC (問答機器人)': 'Guide NPC (FAQ Bot)',
+            '清空': 'Clear',
+            '收合': 'Hide',
+            '搜尋': 'Search',
+            '← 返回分類': '← Categories',
+            '請選擇想問的分類：': 'Choose a category:',
+            '輸入關鍵字（例如：公車、桑椹、開放時間）': 'Keywords (e.g., bus, mulberry, hours)',
+            '摸摸魔法杖看看！': 'Tap the magic wand!',
+            '國立嘉義大學 資訊管理學系 - 網頁程式設計期末專題雛型': 'NCYU Dept. of Information Management - Web Programming Final Project',
+            '官方查詢連結': 'Official Route Info',
+            '漫步義竹・日常微旅': 'Strolling Yizhu · Daily Micro-Trip',
+            '撿到魔法地圖後，不小心玩遍義竹了！｜漫步義竹・日常微旅': 'Found a Magic Map & Explored Yizhu! | Daily Micro-Trip',
+            '嘉義縣義竹鄉': 'Yizhu Township, Chiayi',
+            '全部': 'All',
+            '加入行程': 'Add to Plan',
+            '已加入行程': 'In Plan',
+            '前往規劃': 'Open Planner',
+            '移除': 'Remove',
+            '加入': 'Add',
+            '鎖定起點': 'Lock Start',
+            '自動排最短路程': 'Shortest Walk',
+            '清空路線': 'Clear Route',
+            '步行總距離：': 'Walk Distance: ',
+            '步行時間：': 'Walk Time: ',
+            '總預估時長：': 'Est. Total: ',
+            '你是哪一種步行旅人？': 'What Kind of Walker Are You?',
+            '開始測驗': 'Start Quiz',
+            '← 上一題': '← Previous',
+            '你的旅遊人格': 'Your Travel Persona',
+            '風格分布': 'Style Breakdown',
+            '為你推薦的義竹景點': 'Recommended Yizhu Spots',
+            '重新測驗': 'Retake Quiz',
+            '人格圖片待補': 'Image Pending'
+        };
+
+        const TRANSLATION_CACHE_KEY = 'yizhu_auto_en_cache_v1';
+        let autoTranslateCache = {};
+        let translateRunSeq = 0;
+
+        try {
+            autoTranslateCache = JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY) || '{}') || {};
+        } catch (_) {
+            autoTranslateCache = {};
+        }
+
+        function saveTranslateCache() {
+            try {
+                localStorage.setItem(TRANSLATION_CACHE_KEY, JSON.stringify(autoTranslateCache));
+            } catch (_) {}
+        }
+
+        function hasHan(text) {
+            return /[\u4e00-\u9fff]/.test(String(text || ''));
+        }
+
+        function applyDictionaryToText(text) {
+            const raw = String(text || '');
+            const trimmed = raw.trim();
+            if (!trimmed) return raw;
+            if (I18N_DICT[trimmed]) return raw.replace(trimmed, I18N_DICT[trimmed]);
+            if (autoTranslateCache[trimmed]) return raw.replace(trimmed, autoTranslateCache[trimmed]);
+
+            let out = raw;
+            const entries = Object.entries(I18N_DICT).sort((a, b) => b[0].length - a[0].length);
+            for (const [zh, en] of entries) {
+                if (zh.length >= 2 && out.includes(zh)) {
+                    out = out.split(zh).join(en);
+                }
+            }
+            return out;
+        }
+
+        async function translateZhToEn(text) {
+            const clean = String(text || '').trim();
+            if (!clean || !hasHan(clean)) return clean;
+            if (I18N_DICT[clean]) return I18N_DICT[clean];
+            if (autoTranslateCache[clean]) return autoTranslateCache[clean];
+            if (clean.length > 450) return clean;
+
+            try {
+                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=zh-TW|en`;
+                const res = await fetch(url);
+                if (!res.ok) return clean;
+                const data = await res.json();
+                const translated = data?.responseData?.translatedText;
+                if (translated && !/MYMEMORY WARNING/i.test(translated)) {
+                    autoTranslateCache[clean] = translated;
+                    saveTranslateCache();
+                    return translated;
+                }
+            } catch (_) {}
+            return clean;
+        }
+
+        function restoreOriginalDom() {
+            document.documentElement.lang = 'zh-TW';
+            document.title = '撿到魔法地圖後，不小心玩遍義竹了！ | 漫步義竹・日常微旅';
+
+            const targets = document.querySelectorAll(
+                '.top-bar, .navbar, .hero-frame, main, footer, .chatbot-widget, #introModal'
+            );
+            targets.forEach(root => {
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+                let n;
+                while ((n = walker.nextNode())) {
+                    if (n.__origText !== undefined) {
+                        n.nodeValue = n.__origText;
+                    }
+                }
+            });
+
+            document.querySelectorAll('[data-orig-placeholder]').forEach(el => {
+                el.placeholder = el.dataset.origPlaceholder;
+            });
+            document.querySelectorAll('[data-orig-title]').forEach(el => {
+                el.title = el.dataset.origTitle;
+            });
+        }
+
+        async function translateWholePage() {
+            const seq = ++translateRunSeq;
+
+            if (currentLang !== 'en') {
+                restoreOriginalDom();
+                return;
+            }
+
+            document.documentElement.lang = 'en';
+            document.title = I18N_DICT[document.title] || document.title;
+
+            const targets = document.querySelectorAll(
+                '.top-bar, .navbar, .hero-frame, main, footer, .chatbot-widget, #introModal'
+            );
+
+            const pendingNodes = [];
+            targets.forEach(root => {
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+                    acceptNode(node) {
+                        const parent = node.parentElement;
+                        if (!parent) return NodeFilter.FILTER_REJECT;
+                        if (['SCRIPT', 'STYLE', 'CODE', 'VIDEO'].includes(parent.tagName)) {
+                            return NodeFilter.FILTER_REJECT;
+                        }
+                        if (!node.nodeValue || !node.nodeValue.trim()) {
+                            return NodeFilter.FILTER_REJECT;
+                        }
+                        return NodeFilter.FILTER_ACCEPT;
+                    }
+                });
+
+                let node;
+                while ((node = walker.nextNode())) {
+                    if (node.__origText === undefined) node.__origText = node.nodeValue;
+                    const orig = node.__origText;
+                    const trimmed = orig.trim();
+                    if (!hasHan(trimmed)) continue;
+
+                    if (I18N_DICT[trimmed]) {
+                        node.nodeValue = orig.replace(trimmed, I18N_DICT[trimmed]);
+                    } else if (autoTranslateCache[trimmed]) {
+                        node.nodeValue = orig.replace(trimmed, autoTranslateCache[trimmed]);
+                    } else {
+                        const dictReplaced = applyDictionaryToText(orig);
+                        if (dictReplaced !== orig) {
+                            node.nodeValue = dictReplaced;
+                        }
+                        pendingNodes.push({ node, orig, trimmed });
+                    }
+                }
+            });
+
+            document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+                if (!el.dataset.origPlaceholder) el.dataset.origPlaceholder = el.placeholder;
+                const p = el.dataset.origPlaceholder;
+                if (I18N_DICT[p]) {
+                    el.placeholder = I18N_DICT[p];
+                } else if (autoTranslateCache[p]) {
+                    el.placeholder = autoTranslateCache[p];
+                }
+            });
+
+            document.querySelectorAll('[title]').forEach(el => {
+                if (!el.dataset.origTitle) el.dataset.origTitle = el.title;
+                const ti = el.dataset.origTitle;
+                if (I18N_DICT[ti]) {
+                    el.title = I18N_DICT[ti];
+                } else if (autoTranslateCache[ti]) {
+                    el.title = autoTranslateCache[ti];
+                }
+            });
+
+            const batchSize = 6;
+            for (let i = 0; i < pendingNodes.length; i += batchSize) {
+                if (seq !== translateRunSeq || currentLang !== 'en') return;
+                const batch = pendingNodes.slice(i, i + batchSize);
+                await Promise.all(batch.map(async ({ node, orig, trimmed }) => {
+                    if (seq !== translateRunSeq || currentLang !== 'en') return;
+                    const en = await translateZhToEn(trimmed);
+                    if (seq !== translateRunSeq || currentLang !== 'en') return;
+                    if (en && en !== trimmed) {
+                        node.nodeValue = orig.replace(trimmed, en);
+                    }
+                }));
+            }
+        }
+
+        function schedulePageTranslation() {
+            if (currentLang === 'en') {
+                setTimeout(() => { translateWholePage(); }, 0);
+            }
+        }
+
+        function esc(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function field(row, keys, fallback = '') {
+            if (!row) return fallback;
+            for (const k of keys) {
+                if (row[k] !== undefined && String(row[k]).trim() !== '') {
+                    return String(row[k]).trim();
+                }
+            }
+            return fallback;
+        }
+
+        function bilingual(row, zhKeys, enKeys, fallback = '') {
+            if (currentLang === 'en') {
+                return field(row, enKeys, '') || field(row, zhKeys, fallback);
+            }
+            return field(row, zhKeys, '') || field(row, enKeys, fallback);
+        }
+
+        function toNum(val, fallback = 0) {
+            const n = parseFloat(String(val ?? '').replace(/,/g, ''));
+            return Number.isFinite(n) ? n : fallback;
+        }
+
+        function getCategoryTheme(category) {
+            const c = String(category || '');
+            if (c.includes('古厝')) return { cls: 'cat-heritage', icon: 'fa-landmark', color: '#c98314' };
+            if (c.includes('文創')) return { cls: 'cat-art',      icon: 'fa-palette',  color: '#7c4dff' };
+            if (c.includes('美食')) return { cls: 'cat-food',     icon: 'fa-utensils', color: '#e83b4a' };
+            if (c.includes('歷史') || c.includes('故事')) return { cls: 'cat-history', icon: 'fa-scroll', color: '#1c7aa3' };
+            return { cls: 'cat-life', icon: 'fa-house', color: '#25b86a' };
+        }
+
+        function getFaqIcon(cat) {
+            const c = String(cat || '');
+            if (c.includes('交通')) return 'fa-bus';
+            if (c.includes('開放') || c.includes('時間')) return 'fa-clock';
+            if (c.includes('美食')) return 'fa-utensils';
+            if (c.includes('景點')) return 'fa-landmark';
+            return 'fa-scroll';
+        }
+
+        function applyIntroVolume(video) {
+            if (!video) return;
+            video.muted = false;
+            video.volume = 0.2;
+        }
+
+        function resolveIntroVideoSource() {
+            const serverVideo = PHP_CSV_PAYLOAD.assets?.introVideo || '';
+            const video = document.getElementById('introVideo');
+            if (!serverVideo || !video) return;
+            resolvedVideoSrc = serverVideo;
+            video.src = resolvedVideoSrc;
+            applyIntroVolume(video);
+            openIntroModal();
+        }
+
+        function pauseIntroVideo() {
+            const video = document.getElementById('introVideo');
+            if (video && typeof video.pause === 'function') {
+                video.pause();
+            }
+        }
+
+        function openIntroModal() {
+            const modal = document.getElementById('introModal');
+            if (modal) {
+                modal.classList.add('is-open');
+                modal.setAttribute('aria-hidden', 'false');
+            }
+            const video = document.getElementById('introVideo');
+            if (video && resolvedVideoSrc && typeof video.play === 'function') {
+                video.currentTime = 0;
+                applyIntroVolume(video);
+                video.play().catch(() => {
+                    video.muted = true;
+                    video.play().catch(() => {});
+                });
+            }
+        }
+
+        function closeIntroModal() {
+            try {
+                pauseIntroVideo();
+            } catch (err) {
+                console.warn('[前導片] 暫停失敗：', err);
+            }
+            const modal = document.getElementById('introModal');
+            if (modal) {
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+            }
+            const activePanel = document.querySelector('.page-panel.active');
+            const activeKey = activePanel ? activePanel.id.replace('page-', '') : 'home';
+            if (activeKey === 'home') {
+                switchPage('home');
+            }
+        }
+
+        const introVideoEl = document.getElementById('introVideo');
+        if (introVideoEl) {
+            applyIntroVolume(introVideoEl);
+            introVideoEl.addEventListener('loadedmetadata', () => applyIntroVolume(introVideoEl));
+            introVideoEl.addEventListener('ended', () => {
+                closeIntroModal();
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('introModal');
+                if (modal && modal.classList.contains('is-open')) {
+                    closeIntroModal();
+                }
+            }
+        });
+
+        function toggleMobileNav(forceState) {
+            const navList = document.getElementById('mainNavLinks');
+            const toggleBtn = document.getElementById('navToggleBtn');
+            if (!navList || !toggleBtn) return;
+            const willOpen = typeof forceState === 'boolean' ? forceState : !navList.classList.contains('open');
+            navList.classList.toggle('open', willOpen);
+            toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            const icon = toggleBtn.querySelector('i');
+            if (icon) {
+                icon.className = willOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+            }
+        }
+
+        function switchPage(pageKey) {
+            toggleMobileNav(false);
+            const hero = document.getElementById('heroBanner');
+            const mainContainer = document.getElementById('mainContainer');
+            const tipWrapper = document.getElementById('homeTipWrapper');
+            const isHomeClean = pageKey === 'home' && (!tipWrapper || tipWrapper.style.display === 'none');
+
+            document.body.classList.toggle('home-mode', isHomeClean);
+
+            if (hero) {
+                hero.style.display = pageKey === 'home' ? 'flex' : 'none';
+            }
+
+            if (mainContainer) {
+                mainContainer.classList.toggle('has-content', !isHomeClean);
+            }
+
+            const pages = ['home', 'about', 'attractions', 'festivals', 'quiz'];
+            pages.forEach(key => {
+                const panel = document.getElementById(`page-${key}`);
+                const navBtn = document.getElementById(`nav-${key}`);
+                if (panel) panel.classList.toggle('active', key === pageKey);
+                if (navBtn) navBtn.classList.toggle('active', key === pageKey);
+            });
+
+            if (pageKey === 'about') renderAboutSection();
+            if (pageKey === 'attractions') renderAttractionsSection();
+            if (pageKey === 'festivals') renderFestivalsSection();
+
+            schedulePageTranslation();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function clearHomeTip() {
+            const tipWrapper = document.getElementById('homeTipWrapper');
+            if (tipWrapper) tipWrapper.style.display = 'none';
+            switchPage('home');
+        }
+
+        function preloadImages() {
+            const serverImages = PHP_CSV_PAYLOAD.assets?.heroImages || [];
+            serverImages.forEach((src, index) => {
+                if (src) resolvedImages[index] = src;
+            });
+        }
+
+        function renderDots() {
+            const dotsContainer = document.getElementById('carouselDots');
+            dotsContainer.innerHTML = '';
+            slides.forEach((_, idx) => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'dot-btn' + (idx === currentSlide ? ' active' : '');
+                dot.onclick = () => goToSlide(idx);
+                dotsContainer.appendChild(dot);
+            });
+        }
+
+        function applySlide() {
+            const banner = document.getElementById('heroBanner');
+            const activeSlide = slides[currentSlide];
+            const bgImg = resolvedImages[currentSlide];
+
+            document.getElementById('heroTitle').textContent = activeSlide.title;
+            document.getElementById('heroSubtitle').textContent = activeSlide.subtitle;
+
+            banner.classList.remove('slide-theme-0', 'slide-theme-1', 'slide-theme-2');
+            banner.classList.add(`slide-theme-${currentSlide % 3}`);
+            banner.classList.toggle('has-photo', Boolean(bgImg));
+
+            if (bgImg) {
+                banner.style.backgroundImage = `linear-gradient(rgba(8, 11, 22, 0.34), rgba(8, 11, 22, 0.50)), url("${bgImg}")`;
+            } else {
+                banner.style.backgroundImage = '';
+            }
+            renderDots();
+            schedulePageTranslation();
+        }
+
+        function goToSlide(index) {
+            currentSlide = (index + slides.length) % slides.length;
+            applySlide();
+        }
+
+        function changeSlide(step) {
+            goToSlide(currentSlide + step);
+        }
+
+        function startAutoPlay() {
+            pauseAutoPlay();
+            autoPlayTimer = setInterval(() => {
+                changeSlide(1);
+            }, 5000);
+        }
+
+        function pauseAutoPlay() {
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+            }
+        }
+
+        function getRandomHints() {
+            const hints = [];
+            (PHP_CSV_PAYLOAD.data.attractions || []).forEach(r => {
+                const name = bilingual(r, ['name_zh', 'title_zh', 'name'], ['name_en', 'title_en', 'name']);
+                const desc = bilingual(r, ['description_zh', 'desc_zh', 'summary_zh', 'description'], ['description_en', 'desc_en']);
+                if (name) {
+                    hints.push(`【探索線索】前往「${name}」散步看看！${desc ? '——' + desc.slice(0, 65) + (desc.length > 65 ? '…' : '') : ''}`);
+                }
+            });
+            (PHP_CSV_PAYLOAD.data.festivals || []).forEach(r => {
+                const fname = bilingual(r, ['name_zh', 'title_zh', 'festival_name_zh', 'name'], ['name_en', 'title_en']);
+                const month = field(r, ['month', 'season', 'period_zh', 'date_zh']);
+                if (fname) {
+                    hints.push(`【季節慶典提示】別錯過義竹「${fname}」${month ? '（' + month + '）' : ''}！`);
+                }
+            });
+            if (hints.length === 0) {
+                return [
+                    '魔法地圖提示：先去「旅遊人格測驗」看看你的散步風格！',
+                    '魔法地圖提示：到「當地景點」挑選幾個點，用智慧行程規劃算算步行時間！',
+                    '魔法地圖提示：點開左下角「嚮導 NPC」查詢義竹在地資訊！'
+                ];
+            }
+            return hints;
+        }
+
+        function triggerRandomEvent() {
+            const hints = getRandomHints();
+            document.body.classList.remove('home-mode');
+            const tipWrapper = document.getElementById('homeTipWrapper');
+            const box = document.getElementById('routeTipBox');
+
+            if (tipWrapper && box) {
+                tipWrapper.style.display = 'block';
+                box.textContent = hints[eventIndex % hints.length];
+                eventIndex++;
+            }
+            switchPage('home');
+            if (tipWrapper) {
+                tipWrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        async function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            const btn = document.getElementById('langToggleBtn');
+            if (btn) {
+                btn.textContent = currentLang === 'zh' ? '繁體中文 / EN' : 'EN / 繁體中文';
+            }
+            renderAboutSection();
+            renderAttractionsSection();
+            renderFestivalsSection();
+            renderCategoryMenu();
+            if (QUIZ) {
+                const activePanel = document.querySelector('.page-panel.active');
+                if (activePanel && activePanel.id === 'page-quiz') {
+                    renderQuizIntro();
+                }
+            }
+            await translateWholePage();
+        }
+
+        /* ==========================================================
+           認識義竹
+           ========================================================== */
+
+        function switchAboutTab(tab) {
+            currentAboutTab = tab;
+            document.querySelectorAll('#aboutTabs .sub-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+            renderAboutSection();
+        }
+
+        function initVillageMap(attractions) {
+            const mapEl = document.getElementById('yizhuVillageMap');
+            if (!mapEl || typeof L === 'undefined') return;
+
+            if (villageMapInstance) {
+                villageMapInstance.remove();
+                villageMapInstance = null;
+            }
+
+            const points = attractions
+                .map(row => ({
+                    name: bilingual(row, ['name_zh', 'title_zh', 'name'], ['name_en', 'title_en']),
+                    cat: bilingual(row, ['category', 'type_zh', 'tag'], ['category_en', 'category']),
+                    addr: bilingual(row, ['address', 'addr_zh', 'location'], ['address_en', 'address']),
+                    lat: toNum(field(row, ['latitude', 'lat']), NaN),
+                    lng: toNum(field(row, ['longitude', 'lng', 'lon']), NaN)
+                }))
+                .filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+
+            const center = points.length > 0
+                ? [points.reduce((a, b) => a + b.lat, 0) / points.length, points.reduce((a, b) => a + b.lng, 0) / points.length]
+                : [23.3358, 120.2448];
+
+            villageMapInstance = L.map(mapEl, { center, zoom: 16, scrollWheelZoom: false });
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap',
+                maxZoom: 19
+            }).addTo(villageMapInstance);
+
+            const bounds = [];
+            points.forEach(p => {
+                const theme = getCategoryTheme(p.cat);
+                const icon = L.divIcon({
+                    className: 'rpg-leaflet-icon',
+                    html: `<div class="rpg-map-pin" style="background:${theme.color};"><i class="fa-solid ${theme.icon}"></i></div>`,
+                    iconSize: [28, 28],
+                    iconAnchor: [14, 28],
+                    popupAnchor: [0, -26]
+                });
+                L.marker([p.lat, p.lng], { icon })
+                    .addTo(villageMapInstance)
+                    .bindPopup(`<strong>${esc(p.name)}</strong><br>${esc(p.cat)}${p.addr ? '<br>' + esc(p.addr) : ''}`);
+                bounds.push([p.lat, p.lng]);
+            });
+
+            if (bounds.length > 1) {
+                villageMapInstance.fitBounds(bounds, { padding: [32, 32], maxZoom: 16 });
+            }
+            setTimeout(() => {
+                if (villageMapInstance) villageMapInstance.invalidateSize();
+            }, 120);
+        }
+
+        function renderAboutSection() {
+            const container = document.getElementById('aboutContent');
+            if (!container) return;
+
+            if (currentAboutTab === 'history') {
+                const articles = PHP_CSV_PAYLOAD.data.historyArticles || [];
+                if (articles.length === 0) {
+                    container.innerHTML = `<div class="event-box">查無 <code>history_article.csv</code> 資料，請確認檔案是否存在於 <code>data/</code> 資料夾。</div>`;
+                    schedulePageTranslation();
+                    return;
+                }
+                container.innerHTML = `<div class="features-grid">${articles.map(row => {
+                    const title = bilingual(row, ['title_zh', 'name_zh', 'title', 'subject_zh'], ['title_en', 'name_en', 'title']);
+                    const tag = bilingual(row, ['category', 'period_zh', 'era_zh', 'tag_zh', 'type'], ['category_en', 'period_en', 'category']);
+                    const content = bilingual(row, ['content_zh', 'description_zh', 'body_zh', 'summary_zh', 'content'], ['content_en', 'description_en', 'body_en']);
+                    const source = field(row, ['source', 'reference', 'location', 'author']);
+                    const theme = getCategoryTheme(tag);
+                    return `
+                        <article class="data-card ${theme.cls}">
+                            <div class="data-card-header">
+                                <h3 class="data-card-title">${esc(title || '未命名文章')}</h3>
+                                ${tag ? `<span class="pill-tag">${esc(tag)}</span>` : ''}
+                            </div>
+                            <p class="data-card-body">${esc(content || '尚無內文')}</p>
+                            ${source ? `<ul class="data-meta-list"><li><i class="fa-solid fa-book-open"></i> ${esc(source)}</li></ul>` : ''}
+                        </article>`;
+                }).join('')}</div>`;
+                schedulePageTranslation();
+                return;
+            }
+
+            if (currentAboutTab === 'map') {
+                const attractions = PHP_CSV_PAYLOAD.data.attractions || [];
+                if (attractions.length === 0) {
+                    container.innerHTML = `<div class="event-box">查無 <code>attraction_1.csv</code> 景點座標資料。</div>`;
+                    schedulePageTranslation();
+                    return;
+                }
+                const mapHtml = `<div class="rpg-map-frame"><div id="yizhuVillageMap"></div></div>`;
+                container.innerHTML = mapHtml + `<div class="features-grid">${attractions.map(row => {
+                    const name = bilingual(row, ['name_zh', 'title_zh', 'name'], ['name_en', 'title_en']);
+                    const cat = bilingual(row, ['category', 'type_zh', 'tag'], ['category_en', 'category']);
+                    const addr = bilingual(row, ['address', 'addr_zh', 'location'], ['address_en', 'address']);
+                    const lat = field(row, ['latitude', 'lat']);
+                    const lng = field(row, ['longitude', 'lng', 'lon']);
+                    const mapQuery = encodeURIComponent(lat && lng ? `${lat},${lng}` : `${name} 嘉義義竹`);
+                    const theme = getCategoryTheme(cat);
+                    return `
+                        <article class="data-card ${theme.cls}">
+                            <div class="data-card-header">
+                                <h3 class="data-card-title">${esc(name || '未命名景點')}</h3>
+                                ${cat ? `<span class="pill-tag">${esc(cat)}</span>` : ''}
+                            </div>
+                            <ul class="data-meta-list" style="border-top:none;padding-top:0;">
+                                ${addr ? `<li><i class="fa-solid fa-location-dot"></i><span>${esc(addr)}</span></li>` : ''}
+                                ${(lat || lng) ? `<li><i class="fa-solid fa-crosshairs"></i><span>座標：${esc(lat)}, ${esc(lng)}</span></li>` : ''}
+                            </ul>
+                            <div class="card-action-row">
+                                <a class="mini-action-btn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${mapQuery}">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i> 在 Google 地圖開啟
+                                </a>
+                            </div>
+                        </article>`;
+                }).join('')}</div>`;
+                initVillageMap(attractions);
+                schedulePageTranslation();
+                return;
+            }
+
+            const routes = PHP_CSV_PAYLOAD.data.transportRoutes || [];
+            if (routes.length === 0) {
+                container.innerHTML = `<div class="event-box">查無 <code>transport_route_2.csv</code> 交通資料。</div>`;
+                schedulePageTranslation();
+                return;
+            }
+            container.innerHTML = `<div class="features-grid">${routes.map(row => {
+                const name = bilingual(row, ['route_name_zh', 'name_zh', 'title_zh', 'route_name', 'name'], ['route_name_en', 'name_en', 'title_en']);
+                const mode = bilingual(row, ['transport_type', 'mode_zh', 'category', 'type'], ['transport_type_en', 'mode_en', 'category']);
+                const desc = bilingual(row, ['description_zh', 'route_desc_zh', 'note_zh', 'summary_zh', 'description'], ['description_en', 'note_en']);
+                const origin = bilingual(row, ['origin_zh', 'start_zh', 'from_zh', 'origin'], ['origin_en', 'origin']);
+                const dest = bilingual(row, ['destination_zh', 'end_zh', 'to_zh', 'destination'], ['destination_en', 'destination']);
+                const infoUrl = field(row, ['info_url', 'url']);
+                const cls = mode.includes('公車') ? 'cat-life' : mode.includes('火車') ? 'cat-history' : mode.includes('機車') ? 'cat-food' : 'cat-heritage';
+                return `
+                    <article class="data-card ${cls}">
+                        <div class="data-card-header">
+                            <h3 class="data-card-title">${esc(name || '交通路線')}</h3>
+                            ${mode ? `<span class="pill-tag">${esc(mode)}</span>` : ''}
+                        </div>
+                        ${desc ? `<p class="data-card-body">${esc(desc)}</p>` : ''}
+                        ${(origin || dest) ? `<ul class="data-meta-list"><li><i class="fa-solid fa-route"></i><span>${esc(origin)} → ${esc(dest)}</span></li></ul>` : ''}
+                        ${infoUrl ? `<div class="card-action-row"><a class="mini-action-btn" target="_blank" rel="noopener noreferrer" href="${esc(infoUrl)}"><i class="fa-solid fa-arrow-up-right-from-square"></i> 官方查詢連結</a></div>` : ''}
+                    </article>`;
+            }).join('')}</div>`;
+            schedulePageTranslation();
+        }
+
+        /* ==========================================================
+           當地景點與智慧行程規劃
+           ========================================================== */
+
+        function switchAttractionTab(tab) {
+            currentAttractionTab = tab;
+            document.querySelectorAll('#attractionTabs .sub-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+            renderAttractionsSection();
+        }
+
+        function getAttractionList() {
+            return (PHP_CSV_PAYLOAD.data.attractions || []).map((r, idx) => {
+                const id = field(r, ['attraction_id', 'id', 'spot_id'], String(idx + 1));
+                const name = bilingual(r, ['name_zh', 'title_zh', 'name'], ['name_en', 'title_en', 'name'], `景點 ${id}`);
+                const subName = currentLang === 'zh'
+                    ? field(r, ['name_en', 'title_en'], '')
+                    : field(r, ['name_zh', 'title_zh', 'name'], '');
+                const category = bilingual(r, ['category', 'type_zh', 'tag'], ['category_en', 'category'], '未分類');
+                const desc = bilingual(r, ['description_zh', 'desc_zh', 'summary_zh', 'description'], ['description_en', 'desc_en']);
+                const address = bilingual(r, ['address', 'addr_zh', 'location'], ['address_en', 'address']);
+                const openHours = bilingual(r, ['open_hours', 'hours_zh', 'opening_hours_zh', 'open_hours'], ['open_hours_en', 'hours_en']);
+                const ticket = bilingual(r, ['ticket_info', 'ticket_zh', 'price_zh', 'ticket'], ['ticket_en', 'fare_en']);
+                const visitMinutes = toNum(field(r, ['visit_minutes', 'stay_minutes', 'duration_minutes', 'minutes']), 30);
+                const lat = toNum(field(r, ['latitude', 'lat']), NaN);
+                const lng = toNum(field(r, ['longitude', 'lng', 'lon']), NaN);
+                const imagePath = field(r, ['image_path', 'image', 'img_path'], '').replace(/^\/+/, '');
+                return { id, name, subName, category, desc, address, openHours, ticket, visitMinutes, lat, lng, imagePath };
+            });
+        }
+
+        function toggleRouteStop(id) {
+            const idx = plannedRouteIds.indexOf(id);
+            if (idx >= 0) {
+                plannedRouteIds.splice(idx, 1);
+            } else {
+                plannedRouteIds.push(id);
+            }
+            routeOptimizationNotice = '';
+            renderAttractionsSection();
+        }
+
+        function moveRouteStop(index, delta) {
+            const target = index + delta;
+            if (target < 0 || target >= plannedRouteIds.length) return;
+            const temp = plannedRouteIds[index];
+            plannedRouteIds[index] = plannedRouteIds[target];
+            plannedRouteIds[target] = temp;
+            routeOptimizationNotice = '';
+            renderAttractionsSection();
+        }
+
+        function calcRouteMetrics(ids, spotMap) {
+            let meters = 0;
+            let mins = 0;
+            for (let i = 0; i < ids.length - 1; i++) {
+                const a = spotMap.get(ids[i]);
+                const b = spotMap.get(ids[i + 1]);
+                if (!a || !b) continue;
+                const leg = findLegDistance(a, b);
+                meters += leg.meters;
+                mins += leg.mins;
+            }
+            return { meters, mins };
+        }
+
+        function nearestNeighborRoute(ids, startIdx, spotMap) {
+            const remaining = ids.slice();
+            const current = remaining.splice(startIdx, 1)[0];
+            const route = [current];
+
+            while (remaining.length > 0) {
+                const lastSpot = spotMap.get(route[route.length - 1]);
+                let bestIdx = 0;
+                let bestCost = Infinity;
+
+                for (let i = 0; i < remaining.length; i++) {
+                    const candidate = spotMap.get(remaining[i]);
+                    const leg = findLegDistance(lastSpot, candidate);
+                    const cost = leg.mins * 1000 + leg.meters;
+                    if (cost < bestCost) {
+                        bestCost = cost;
+                        bestIdx = i;
+                    }
+                }
+                route.push(remaining.splice(bestIdx, 1)[0]);
+            }
+            return route;
+        }
+
+        function twoOptRoute(ids, spotMap, lockStart) {
+            let best = ids.slice();
+            let bestMetric = calcRouteMetrics(best, spotMap);
+            let improved = true;
+
+            while (improved) {
+                improved = false;
+                const startI = lockStart ? 1 : 0;
+                for (let i = startI; i < best.length - 1; i++) {
+                    for (let k = i + 1; k < best.length; k++) {
+                        const candidate = best.slice(0, i)
+                            .concat(best.slice(i, k + 1).reverse())
+                            .concat(best.slice(k + 1));
+                        const metric = calcRouteMetrics(candidate, spotMap);
+                        const improvedScore = metric.mins < bestMetric.mins ||
+                            (metric.mins === bestMetric.mins && metric.meters < bestMetric.meters);
+                        if (improvedScore) {
+                            best = candidate;
+                            bestMetric = metric;
+                            improved = true;
+                        }
+                    }
+                }
+            }
+            return best;
+        }
+
+        function optimizeRouteByTravelTime() {
+            const spots = getAttractionList();
+            const spotMap = new Map(spots.map(s => [s.id, s]));
+            const validIds = plannedRouteIds.filter(id => spotMap.has(id));
+            if (validIds.length < 2) return;
+
+            const before = calcRouteMetrics(validIds, spotMap);
+            let candidates = [];
+
+            if (routeLockStart) {
+                const nn = nearestNeighborRoute(validIds, 0, spotMap);
+                candidates.push(twoOptRoute(nn, spotMap, true));
+            } else {
+                for (let s = 0; s < validIds.length; s++) {
+                    const nn = nearestNeighborRoute(validIds, s, spotMap);
+                    candidates.push(twoOptRoute(nn, spotMap, false));
+                }
+            }
+
+            let bestRoute = validIds.slice();
+            let bestMetric = before;
+            for (const cand of candidates) {
+                const m = calcRouteMetrics(cand, spotMap);
+                if (m.mins < bestMetric.mins || (m.mins === bestMetric.mins && m.meters < bestMetric.meters)) {
+                    bestRoute = cand;
+                    bestMetric = m;
+                }
+            }
+
+            plannedRouteIds = bestRoute;
+            const savedMins = Math.max(0, before.mins - bestMetric.mins);
+            const savedMeters = Math.max(0, before.meters - bestMetric.meters);
+            if (savedMins > 0 || savedMeters > 0) {
+                routeOptimizationNotice = `已依步行時間最佳化：從 ${before.mins} 分鐘降至 ${bestMetric.mins} 分鐘（節省 ${savedMins} 分鐘、${savedMeters} 公尺）。`;
+            } else {
+                routeOptimizationNotice = `目前路線已是步行時間最短順序（約 ${bestMetric.mins} 分鐘）。`;
+            }
+            renderAttractionsSection();
+        }
+
+        function haversineMeters(a, b) {
+            if (!Number.isFinite(a.lat) || !Number.isFinite(a.lng) || !Number.isFinite(b.lat) || !Number.isFinite(b.lng)) {
+                return null;
+            }
+            const R = 6371000;
+            const toRad = d => d * Math.PI / 180;
+            const dLat = toRad(b.lat - a.lat);
+            const dLng = toRad(b.lng - a.lng);
+            const s = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+            return Math.round(2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s)));
+        }
+
+        function findLegDistance(fromStop, toStop) {
+            const distRows = PHP_CSV_PAYLOAD.data.distances || [];
+            for (const r of distRows) {
+                const f = field(r, ['from_attraction_id', 'from_id', 'source_id', 'origin_id', 'start_id']);
+                const t = field(r, ['to_attraction_id', 'to_id', 'target_id', 'destination_id', 'end_id']);
+                const matchDirect = f === fromStop.id && t === toStop.id;
+                const matchReverse = f === toStop.id && t === fromStop.id;
+                if (matchDirect || matchReverse) {
+                    let meters = toNum(field(r, ['distance_m', 'meters', 'walk_meters', 'distance']), NaN);
+                    const km = toNum(field(r, ['distance_km', 'km']), NaN);
+                    if (!Number.isFinite(meters) && Number.isFinite(km)) {
+                        meters = Math.round(km * 1000);
+                    }
+                    let mins = toNum(field(r, ['walk_minutes', 'walking_minutes', 'minutes', 'duration_minutes', 'walk_min']), NaN);
+                    if (!Number.isFinite(mins) && Number.isFinite(meters)) {
+                        mins = Math.max(1, Math.round(meters / 80));
+                    }
+                    if (Number.isFinite(meters)) {
+                        return { meters, mins: Number.isFinite(mins) ? mins : Math.max(1, Math.round(meters / 80)), fromCsv: true };
+                    }
+                }
+            }
+
+            const estMeters = haversineMeters(fromStop, toStop);
+            if (estMeters !== null) {
+                return { meters: estMeters, mins: Math.max(1, Math.round(estMeters / 80)), fromCsv: false };
+            }
+            return { meters: 0, mins: 0, fromCsv: false };
+        }
+
+        function renderAttractionsSection() {
+            const container = document.getElementById('attractionsContent');
+            if (!container) return;
+
+            const spots = getAttractionList();
+            if (spots.length === 0) {
+                container.innerHTML = `<div class="event-box">查無 <code>attraction_1.csv</code> 資料，請確認檔案是否存在於 <code>data/</code> 資料夾。</div>`;
+                schedulePageTranslation();
+                return;
+            }
+
+            if (currentAttractionTab === 'list') {
+                const categories = ['全部', ...Array.from(new Set(spots.map(s => s.category).filter(Boolean)))];
+                const filtered = selectedAttractionCategory === '全部'
+                    ? spots
+                    : spots.filter(s => s.category === selectedAttractionCategory);
+
+                const filterHtml = `
+                    <div class="sub-tabs" id="attractionCatTabs" style="margin-bottom:18px;">
+                        ${categories.map(cat => `
+                            <button type="button" class="mini-action-btn ${selectedAttractionCategory === cat ? 'added' : ''}" data-category="${esc(cat)}">
+                                ${esc(cat)}
+                            </button>
+                        `).join('')}
+                    </div>`;
+
+                const cardsHtml = filtered.map(s => {
+                    const isAdded = plannedRouteIds.includes(s.id);
+                    const theme = getCategoryTheme(s.category);
+                    return `
+                        <article class="data-card ${theme.cls}">
+                            <div class="data-card-header">
+                                <div>
+                                    <h3 class="data-card-title">${esc(s.name)}</h3>
+                                    ${s.subName ? `<div class="data-card-sub">${esc(s.subName)}</div>` : ''}
+                                </div>
+                                <span class="pill-tag">${esc(s.category)}</span>
+                            </div>
+                            ${s.desc ? `<p class="data-card-body">${esc(s.desc)}</p>` : ''}
+                            <ul class="data-meta-list">
+                                ${s.address ? `<li><i class="fa-solid fa-location-dot"></i><span>${esc(s.address)}</span></li>` : ''}
+                                ${s.openHours ? `<li><i class="fa-solid fa-clock"></i><span>開放時間：${esc(s.openHours)}</span></li>` : ''}
+                                ${s.ticket ? `<li><i class="fa-solid fa-ticket"></i><span>${esc(s.ticket)}</span></li>` : ''}
+                                <li><i class="fa-solid fa-hourglass-half"></i><span>建議停留 ${s.visitMinutes || 30} 分鐘</span></li>
+                            </ul>
+                            <div class="card-action-row">
+                                <button type="button" class="mini-action-btn ${isAdded ? 'added' : ''}" data-route-id="${esc(s.id)}">
+                                    <i class="fa-solid ${isAdded ? 'fa-check' : 'fa-plus'}"></i>
+                                    ${isAdded ? '已加入行程' : '加入行程'}
+                                </button>
+                                <button type="button" class="mini-action-btn" onclick="switchAttractionTab('planner')">
+                                    <i class="fa-solid fa-route"></i> 前往規劃
+                                </button>
+                            </div>
+                        </article>`;
+                }).join('');
+
+                container.innerHTML = filterHtml + `<div class="features-grid">${cardsHtml}</div>`;
+                container.querySelectorAll('#attractionCatTabs [data-category]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        selectedAttractionCategory = btn.dataset.category || '全部';
+                        renderAttractionsSection();
+                    });
+                });
+                container.querySelectorAll('[data-route-id]').forEach(btn => {
+                    btn.addEventListener('click', () => toggleRouteStop(btn.dataset.routeId || ''));
+                });
+                schedulePageTranslation();
+                return;
+            }
+
+            const spotMap = new Map(spots.map(s => [s.id, s]));
+            const orderedStops = plannedRouteIds.map(id => spotMap.get(id)).filter(Boolean);
+
+            const leftHtml = `
+                <div class="planner-box">
+                    <h3><i class="fa-solid fa-list-check"></i> 挑選義竹景點（${spots.length}）</h3>
+                    ${spots.map(s => {
+                        const checked = plannedRouteIds.includes(s.id);
+                        return `
+                            <div class="planner-pick-item">
+                                <div>
+                                    <strong>${esc(s.name)}</strong>
+                                    <div class="data-card-sub">${esc(s.category)}・建議停留 ${s.visitMinutes || 30} 分鐘</div>
+                                </div>
+                                <button type="button" class="mini-action-btn ${checked ? 'added' : ''}" data-route-id="${esc(s.id)}">
+                                    <i class="fa-solid ${checked ? 'fa-minus' : 'fa-plus'}"></i>
+                                    ${checked ? '移除' : '加入'}
+                                </button>
+                            </div>`;
+                    }).join('')}
+                </div>`;
+
+            let totalMeters = 0;
+            let totalWalkMins = 0;
+            let totalStayMins = 0;
+            let stopsHtml = '';
+
+            if (orderedStops.length === 0) {
+                stopsHtml = `<p class="data-card-sub">尚未加入景點，請從左側點選「加入」建立你的散步路線。</p>`;
+            } else {
+                orderedStops.forEach((stop, idx) => {
+                    totalStayMins += stop.visitMinutes || 30;
+                    stopsHtml += `
+                        <div class="route-stop-card">
+                            <div>
+                                <strong>#${idx + 1} ${esc(stop.name)}</strong>
+                                <div class="data-card-sub">停留約 ${stop.visitMinutes || 30} 分鐘</div>
+                            </div>
+                            <div style="display:flex;gap:6px;">
+                                <button type="button" class="mini-action-btn" onclick="moveRouteStop(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                                <button type="button" class="mini-action-btn" onclick="moveRouteStop(${idx}, 1)" ${idx === orderedStops.length - 1 ? 'disabled' : ''}>↓</button>
+                                <button type="button" class="mini-action-btn" data-route-id="${esc(stop.id)}">✕</button>
+                            </div>
+                        </div>`;
+
+                    if (idx < orderedStops.length - 1) {
+                        const leg = findLegDistance(stop, orderedStops[idx + 1]);
+                        totalMeters += leg.meters;
+                        totalWalkMins += leg.mins;
+                        const distText = leg.meters >= 1000
+                            ? `${(leg.meters / 1000).toFixed(2)} 公里`
+                            : `${leg.meters} 公尺`;
+                        stopsHtml += `
+                            <div class="route-leg-connector">
+                                <i class="fa-solid fa-person-walking"></i> 步行約 <strong>${distText}</strong>（約 ${leg.mins} 分鐘）${leg.fromCsv ? '・資料表距離' : '・座標估算'}
+                            </div>`;
+                    }
+                });
+            }
+
+            const totalDistDisplay = totalMeters >= 1000
+                ? `${(totalMeters / 1000).toFixed(2)} km`
+                : `${totalMeters} m`;
+
+            const rightHtml = `
+                <div class="planner-box">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                        <h3 style="margin-bottom:0;"><i class="fa-solid fa-shoe-prints"></i> 你的散步路線（${orderedStops.length} 站）</h3>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <label style="font-size:0.82rem;color:var(--text-muted);display:inline-flex;align-items:center;gap:4px;">
+                                <input type="checkbox" ${routeLockStart ? 'checked' : ''} onchange="routeLockStart = this.checked;">
+                                鎖定起點
+                            </label>
+                            <button type="button" class="mini-action-btn added" onclick="optimizeRouteByTravelTime()" ${orderedStops.length < 2 ? 'disabled' : ''}>
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> 自動排最短路程
+                            </button>
+                            ${orderedStops.length > 0 ? `<button type="button" class="back-category-btn" onclick="plannedRouteIds=[]; routeOptimizationNotice=''; renderAttractionsSection();">清空路線</button>` : ''}
+                        </div>
+                    </div>
+                    ${routeOptimizationNotice ? `<div class="event-box" style="margin-top:0;margin-bottom:12px;padding:10px 14px;font-size:0.86rem;">${esc(routeOptimizationNotice)}</div>` : ''}
+                    ${stopsHtml}
+                    <div class="route-summary-bar">
+                        <span><i class="fa-solid fa-person-walking"></i> 步行總距離：<strong>${totalDistDisplay}</strong></span>
+                        <span><i class="fa-solid fa-stopwatch"></i> 步行時間：<strong>${totalWalkMins} 分鐘</strong></span>
+                        <span><i class="fa-solid fa-hourglass-half"></i> 總預估時長：<strong>${totalWalkMins + totalStayMins} 分鐘</strong></span>
+                    </div>
+                </div>`;
+
+            container.innerHTML = `<div class="planner-layout">${leftHtml}${rightHtml}</div>`;
+            container.querySelectorAll('[data-route-id]').forEach(btn => {
+                btn.addEventListener('click', () => toggleRouteStop(btn.dataset.routeId || ''));
+            });
+            schedulePageTranslation();
+        }
+
+        /* ==========================================================
+           慶典活動
+           ========================================================== */
+
+        function renderFestivalsSection() {
+            const container = document.getElementById('festivalsContent');
+            if (!container) return;
+
+            const list = PHP_CSV_PAYLOAD.data.festivals || [];
+            if (list.length === 0) {
+                container.innerHTML = `<div class="event-box">查無 <code>festival.csv</code> 資料，請確認檔案是否存在於 <code>data/</code> 資料夾。</div>`;
+                schedulePageTranslation();
+                return;
+            }
+
+            container.innerHTML = `<div class="timeline-list">${list.map(row => {
+                const name = bilingual(row, ['name_zh', 'title_zh', 'festival_name_zh', 'name'], ['name_en', 'title_en'], '未命名活動');
+                const timeLabel = bilingual(row, ['month', 'season', 'date_zh', 'period_zh', 'time_zh'], ['season_en', 'date_en', 'month']);
+                const loc = bilingual(row, ['location', 'venue_note', 'address', 'venue_zh', 'place_zh'], ['location_en', 'venue_en', 'venue_note']);
+                const desc = bilingual(row, ['description_zh', 'desc_zh', 'content_zh', 'summary_zh', 'description'], ['description_en', 'content_en']);
+                return `
+                    <div class="timeline-item">
+                        <div class="data-card-header">
+                            <h3 class="data-card-title">${esc(name)}</h3>
+                            ${timeLabel ? `<span class="pill-tag"><i class="fa-regular fa-calendar"></i> ${esc(timeLabel)}</span>` : ''}
+                        </div>
+                        ${desc ? `<p class="data-card-body" style="margin-top:8px;">${esc(desc)}</p>` : ''}
+                        ${loc ? `<ul class="data-meta-list"><li><i class="fa-solid fa-location-dot"></i><span>${esc(loc)}</span></li></ul>` : ''}
+                    </div>`;
+            }).join('')}</div>`;
+            schedulePageTranslation();
+        }
+
+        /* ==========================================================
+           嚮導 NPC
+           ========================================================== */
+
+        function getFaqItems() {
+            return (PHP_CSV_PAYLOAD.data.faqs || []).map((r, i) => ({
+                id: i,
+                category: bilingual(r, ['category', 'type_zh', 'topic_zh', 'tag'], ['category_en', 'category'], '一般問答'),
+                q: bilingual(r, ['question_zh', 'q_zh', 'question', 'title_zh', 'q'], ['question_en', 'q_en', 'question'], '未命名問題'),
+                a: bilingual(r, ['answer_zh', 'a_zh', 'answer', 'content_zh', 'a'], ['answer_en', 'a_en', 'answer'], '目前尚無解答內容。')
+            })).filter(item => item.q && item.a);
+        }
+
+        function appendChatMessage(sender, text) {
+            const box = document.getElementById('chatMessages');
+            if (!box) return;
+            const bubble = document.createElement('div');
+            bubble.className = `chat-msg ${sender}`;
+            bubble.textContent = text;
+            box.appendChild(bubble);
+            box.scrollTop = box.scrollHeight;
+            schedulePageTranslation();
+        }
+
+        function renderCategoryMenu() {
+            const catMenu = document.getElementById('categoryMenu');
+            if (!catMenu) return;
+            const items = getFaqItems();
+            const cats = Array.from(new Set(items.map(x => x.category)));
+
+            if (cats.length === 0) {
+                catMenu.innerHTML = `<div class="data-card-sub" style="grid-column:1/-1;">查無 faq.csv 問答資料</div>`;
+                schedulePageTranslation();
+                return;
+            }
+
+            catMenu.innerHTML = cats.map(cat => `
+                <button type="button" class="category-btn" data-faq-cat="${esc(cat)}">
+                    <i class="fa-solid ${getFaqIcon(cat)}"></i>
+                    <span>${esc(cat)}</span>
+                </button>
+            `).join('');
+            catMenu.querySelectorAll('[data-faq-cat]').forEach(btn => {
+                btn.addEventListener('click', () => openCategoryQuestions(btn.dataset.faqCat || ''));
+            });
+            schedulePageTranslation();
+        }
+
+        function openCategoryQuestions(catName) {
+            const items = getFaqItems().filter(x => x.category === catName);
+            const catMenu = document.getElementById('categoryMenu');
+            const qMenu = document.getElementById('questionMenu');
+            const backBtn = document.getElementById('backCategoryBtn');
+            const label = document.getElementById('chatMenuLabel');
+
+            if (catMenu) catMenu.style.display = 'none';
+            if (qMenu) {
+                qMenu.style.display = 'flex';
+                qMenu.innerHTML = items.map(item => `
+                    <button type="button" class="question-chip" onclick="askFaqItem(${item.id})">
+                        ${esc(item.q)}
+                    </button>
+                `).join('');
+            }
+            if (backBtn) backBtn.style.display = 'inline-block';
+            if (label) label.textContent = `【${catName}】常見問題：`;
+            schedulePageTranslation();
+        }
+
+        function askFaqItem(id) {
+            const items = getFaqItems();
+            const found = items.find(x => x.id === id);
+            if (!found) return;
+            appendChatMessage('user', found.q);
+            appendChatMessage('bot', found.a);
+        }
+
+        function searchFaqKeyword() {
+            const input = document.getElementById('faqSearchInput');
+            if (!input) return;
+            const kw = input.value.trim();
+            if (!kw) return;
+            appendChatMessage('user', `搜尋：${kw}`);
+
+            const lower = kw.toLowerCase();
+            const matched = getFaqItems().filter(item =>
+                item.q.toLowerCase().includes(lower) ||
+                item.a.toLowerCase().includes(lower) ||
+                item.category.toLowerCase().includes(lower)
+            );
+
+            if (matched.length === 0) {
+                appendChatMessage('bot', `找不到與「${kw}」相關的問答，試試其他關鍵字或點選下方分類。`);
+                return;
+            }
+
+            const first = matched[0];
+            let reply = `${first.q}\n${first.a}`;
+            if (matched.length > 1) {
+                reply += `\n（共找到 ${matched.length} 筆相關問答，其他問題：${matched.slice(1, 4).map(m => m.q).join('、')}）`;
+            }
+            appendChatMessage('bot', reply);
+        }
+
+        function showCategoryMenu() {
+            const catMenu = document.getElementById('categoryMenu');
+            const qMenu = document.getElementById('questionMenu');
+            const backBtn = document.getElementById('backCategoryBtn');
+            const label = document.getElementById('chatMenuLabel');
+
+            if (catMenu) catMenu.style.display = 'grid';
+            if (qMenu) qMenu.style.display = 'none';
+            if (backBtn) backBtn.style.display = 'none';
+            if (label) label.textContent = '請選擇想問的分類：';
+            schedulePageTranslation();
+        }
+
+        function resetNpcChat() {
+            const box = document.getElementById('chatMessages');
+            if (!box) return;
+            box.innerHTML = '';
+            appendChatMessage('bot', '對話已清空！請輸入關鍵字或點選下方分類查詢義竹資訊。');
+            showCategoryMenu();
+        }
+
+        function toggleNpcPanel() {
+            const panel = document.getElementById('npcPanel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            schedulePageTranslation();
+        }
+
+        /* ==========================================================
+           旅遊人格測驗
+           ========================================================== */
+
+        const PERSONA_ICONS = {
+            CHRONICLER: 'fa-landmark',
+            ARTISAN: 'fa-palette',
+            ADVENTURER: 'fa-compass',
+            SPRITE: 'fa-leaf',
+            MERCHANT: 'fa-utensils'
+        };
+
+        let QUIZ = null;
+        const quizState = { index: 0, answers: [] };
+
+        function buildQuizData(raw) {
+            const warn = msg => console.warn('[人格測驗資料]', msg);
+
+            const personas = (raw.personaTypes || []).map((r, idx) => {
+                const personaId = Number(field(r, ['persona_id', 'id', 'type_id'], String(idx + 1)));
+                const code = field(r, ['code', 'persona_code', 'key'], `PERSONA_${personaId}`).toUpperCase();
+                return {
+                    persona_id: personaId,
+                    code,
+                    name_zh: field(r, ['name_zh', 'title_zh', 'name'], `人格 ${personaId}`),
+                    name_en: field(r, ['name_en', 'title_en', 'name'], ''),
+                    description_zh: bilingual(r, ['description_zh', 'desc_zh', 'description'], ['description_en', 'desc_en'], ''),
+                    image_path: field(r, ['image_path', 'image', 'img_path'], ''),
+                    icon: PERSONA_ICONS[code] || 'fa-wand-sparkles'
+                };
+            }).sort((a, b) => a.persona_id - b.persona_id);
+            const personaById = new Map(personas.map(p => [p.persona_id, p]));
+
+            const questions = (raw.questions || []).map((r, idx) => {
+                const qid = Number(field(r, ['question_id', 'id', 'q_id'], String(idx + 1)));
+                const sortOrder = Number(field(r, ['sort_order', 'order_no', 'seq'], String(qid)));
+                return {
+                    question_id: qid,
+                    sort_order: sortOrder,
+                    question_zh: bilingual(r, ['question_zh', 'question', 'title_zh', 'prompt_zh'], ['question_en', 'question'], `第 ${qid} 題`),
+                    options: []
+                };
+            }).sort((a, b) => a.sort_order - b.sort_order);
+            const questionById = new Map(questions.map(q => [q.question_id, q]));
+
+            const optionIndex = new Map();
+            (raw.options || []).forEach((r, idx) => {
+                const optionId = Number(field(r, ['option_id', 'id', 'opt_id'], String(idx + 1)));
+                const questionId = Number(field(r, ['question_id', 'q_id'], '0'));
+                const personaId = Number(field(r, ['persona_id', 'target_persona_id', 'type_id'], '0'));
+                const option = {
+                    option_id: optionId,
+                    question_id: questionId,
+                    persona_id: personaId,
+                    option_zh: bilingual(r, ['option_zh', 'option_text_zh', 'option', 'label_zh', 'text_zh'], ['option_en', 'option_text_en', 'option'], ''),
+                    sort_order: Number(field(r, ['sort_order', 'order_no', 'seq'], String(optionId)))
+                };
+                const q = questionById.get(option.question_id);
+                if (!q) return warn(`option_id ${option.option_id} 對應的 question_id ${option.question_id} 不存在`);
+                if (!personaById.has(option.persona_id)) return warn(`option_id ${option.option_id} 對應的 persona_id ${option.persona_id} 不存在`);
+                q.options.push(option);
+                optionIndex.set(option.option_id, option);
+            });
+
+            questions.forEach(q => q.options.sort((a, b) => a.sort_order - b.sort_order));
+            const usableQuestions = questions.filter(q => {
+                if (q.options.length === 0) warn(`question_id ${q.question_id} 沒有任何選項，已略過`);
+                return q.options.length > 0;
+            });
+
+            const attractionById = new Map((raw.attractions || []).map((r, idx) => {
+                const aid = Number(field(r, ['attraction_id', 'id', 'spot_id'], String(idx + 1)));
+                return [aid, {
+                    attraction_id: aid,
+                    name_zh: field(r, ['name_zh', 'title_zh', 'name'], `景點 ${aid}`),
+                    name_en: field(r, ['name_en', 'title_en'], ''),
+                    category: bilingual(r, ['category', 'type_zh'], ['category_en', 'category'], '景點'),
+                    description_zh: bilingual(r, ['description_zh', 'desc_zh', 'description'], ['description_en', 'desc_en'], ''),
+                    address: bilingual(r, ['address', 'addr_zh'], ['address_en', 'address'], ''),
+                    visit_minutes: Number(field(r, ['visit_minutes', 'stay_minutes', 'minutes'], '30')),
+                    open_hours: bilingual(r, ['open_hours', 'hours_zh'], ['open_hours_en', 'hours_en'], ''),
+                    ticket_info: bilingual(r, ['ticket_info', 'ticket_zh', 'price_zh'], ['ticket_en', 'fare_en'], '')
+                }];
+            }));
+
+            const recommendations = [];
+            (raw.personaAttractions || []).forEach(r => {
+                const rec = {
+                    persona_id: Number(field(r, ['persona_id', 'type_id'], '0')),
+                    attraction_id: Number(field(r, ['attraction_id', 'spot_id'], '0')),
+                    rank_no: Number(field(r, ['rank_no', 'rank', 'sort_order'], '1'))
+                };
+                if (!personaById.has(rec.persona_id)) return warn(`persona_attraction 的 persona_id ${rec.persona_id} 不存在`);
+                if (!attractionById.has(rec.attraction_id)) return warn(`persona_attraction 的 attraction_id ${rec.attraction_id} 不存在`);
+                recommendations.push(rec);
+            });
+
+            return {
+                personas,
+                personaById,
+                questions: usableQuestions,
+                optionIndex,
+                recommendations,
+                attractionById
+            };
+        }
+
+        function calcResult(answers) {
+            const scores = {};
+            QUIZ.personas.forEach(p => { scores[p.persona_id] = 0; });
+
+            const picked = answers.map(id => QUIZ.optionIndex.get(id)).filter(Boolean);
+            picked.forEach(o => { scores[o.persona_id]++; });
+
+            const maxScore = Math.max(...Object.values(scores));
+            const tied = Object.keys(scores).map(Number).filter(id => scores[id] === maxScore);
+
+            let winner = tied[0];
+            if (tied.length > 1) {
+                const firstTiedPick = picked.find(o => tied.includes(o.persona_id));
+                winner = firstTiedPick ? firstTiedPick.persona_id : tied[0];
+            }
+            return { personaId: winner, scores };
+        }
+
+        function getRecommendations(personaId) {
+            return QUIZ.recommendations
+                .filter(r => r.persona_id === personaId)
+                .sort((a, b) => a.rank_no - b.rank_no)
+                .map(r => ({ rank_no: r.rank_no, ...QUIZ.attractionById.get(r.attraction_id) }));
+        }
+
+        function personaImageSrc(persona) {
+            if (!persona.image_path) return '';
+            const clean = persona.image_path.replace(/^\/+/, '');
+            const existingMap = PHP_CSV_PAYLOAD.assets?.personaImages || {};
+            return existingMap[clean] || existingMap[`images/${clean}`] || '';
+        }
+
+        function renderQuizMessage(title, message, showReload) {
+            document.getElementById('quizContainer').innerHTML = `
+                <div class="quiz-card quiz-intro">
+                    <div class="quiz-intro-icon"><i class="fa-solid fa-scroll"></i></div>
+                    <h3>${esc(title)}</h3>
+                    <p>${esc(message)}</p>
+                    ${showReload ? '<button type="button" class="hero-hint-btn" onclick="initQuiz()"><i class="fa-solid fa-rotate-left"></i> 重新載入</button>' : ''}
+                </div>`;
+            schedulePageTranslation();
+        }
+
+        function initQuiz() {
+            try {
+                QUIZ = buildQuizData(PHP_CSV_PAYLOAD.data);
+                if (QUIZ.questions.length === 0 || QUIZ.personas.length === 0) {
+                    const missingText = PHP_CSV_PAYLOAD.missingFiles?.length
+                        ? `找不到檔案：${PHP_CSV_PAYLOAD.missingFiles.join('、')}`
+                        : 'CSV 內沒有可用的題目或人格資料，請檢查 data/ 裡的 CSV 內容與欄位名稱。';
+                    throw new Error(missingText);
+                }
+                renderQuizIntro();
+            } catch (err) {
+                console.error('[人格測驗] 載入失敗：', err);
+                renderQuizMessage('測驗資料載入失敗', err.message, true);
+            }
+        }
+
+        function renderQuizIntro() {
+            quizState.index = 0;
+            quizState.answers = [];
+            document.getElementById('quizContainer').innerHTML = `
+                <div class="quiz-card quiz-intro">
+                    <div class="quiz-intro-icon"><i class="fa-solid fa-wand-sparkles"></i></div>
+                    <h3>你是哪一種步行旅人？</h3>
+                    <p>回答 ${QUIZ.questions.length} 個小情境，看看你在義竹的散步節奏屬於哪一種人格，並取得專屬的景點推薦。</p>
+                    <button type="button" class="hero-hint-btn" onclick="startQuiz()">
+                        <i class="fa-solid fa-play"></i> 開始測驗
+                    </button>
+                </div>`;
+            schedulePageTranslation();
+        }
+
+        function startQuiz() {
+            quizState.index = 0;
+            quizState.answers = [];
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const total = QUIZ.questions.length;
+            const q = QUIZ.questions[quizState.index];
+            const pct = Math.round(((quizState.index + 1) / total) * 100);
+
+            const optionsHtml = q.options.map(o => `
+                <button type="button" class="quiz-option" onclick="chooseOption(${o.option_id})">
+                    <span class="quiz-option-mark"></span>
+                    <span>${esc(o.option_zh)}</span>
+                </button>`).join('');
+
+            document.getElementById('quizContainer').innerHTML = `
+                <div class="quiz-card">
+                    <div class="quiz-progress"><div class="quiz-progress-bar" style="width: ${pct}%"></div></div>
+                    <div class="quiz-meta">
+                        <span>第 ${quizState.index + 1} / ${total} 題</span>
+                        ${quizState.index > 0 ? '<button type="button" class="back-category-btn" onclick="goBackQuestion()">← 上一題</button>' : ''}
+                    </div>
+                    <h3 class="quiz-question">${esc(q.question_zh)}</h3>
+                    <div class="quiz-options">${optionsHtml}</div>
+                </div>`;
+            schedulePageTranslation();
+        }
+
+        function chooseOption(optionId) {
+            quizState.answers[quizState.index] = optionId;
+            quizState.index++;
+            if (quizState.index >= QUIZ.questions.length) {
+                renderQuizResult();
+            } else {
+                renderQuizQuestion();
+            }
+        }
+
+        function goBackQuestion() {
+            quizState.index = Math.max(0, quizState.index - 1);
+            renderQuizQuestion();
+        }
+
+        function renderQuizResult() {
+            const total = QUIZ.questions.length;
+            const { personaId, scores } = calcResult(quizState.answers.slice(0, total));
+            const persona = QUIZ.personaById.get(personaId);
+            const recs = getRecommendations(personaId);
+            const imgSrc = personaImageSrc(persona);
+
+            const imageHtml = `
+                <div class="persona-image-box ${imgSrc ? '' : 'is-missing'}">
+                    ${imgSrc ? `<img src="${esc(imgSrc)}" alt="${esc(persona.name_zh)}" onerror="this.parentNode.classList.add('is-missing')">` : ''}
+                    <div class="persona-image-fallback">
+                        <i class="fa-solid ${esc(persona.icon)}"></i>
+                        <span>人格圖片待補</span>
+                    </div>
+                </div>`;
+
+            const barsHtml = QUIZ.personas.map(p => {
+                const s = scores[p.persona_id];
+                const width = Math.round((s / total) * 100);
+                return `
+                    <div class="score-row">
+                        <span>${esc(p.name_zh)}</span>
+                        <div class="score-track"><div class="score-fill" style="width: ${width}%"></div></div>
+                        <span>${s} 分</span>
+                    </div>`;
+            }).join('');
+
+            const recsHtml = recs.map(a => `
+                <div class="rec-card">
+                    <div class="rec-rank">${a.rank_no}</div>
+                    <div class="rec-body">
+                        <div class="rec-head">
+                            <h4>${esc(a.name_zh)}</h4>
+                            <span class="rec-cat">${esc(a.category)}</span>
+                        </div>
+                        ${a.name_en ? `<p class="rec-en">${esc(a.name_en)}</p>` : ''}
+                        ${a.description_zh ? `<p class="rec-desc">${esc(a.description_zh)}</p>` : ''}
+                        <ul class="rec-meta">
+                            ${a.address ? `<li><i class="fa-solid fa-location-dot"></i> ${esc(a.address)}</li>` : ''}
+                            ${a.open_hours ? `<li><i class="fa-solid fa-clock"></i> 開放時間：${esc(a.open_hours)}</li>` : ''}
+                            ${a.ticket_info ? `<li><i class="fa-solid fa-ticket"></i> ${esc(a.ticket_info)}</li>` : ''}
+                            ${a.visit_minutes ? `<li><i class="fa-solid fa-hourglass-half"></i> 建議參觀 ${a.visit_minutes} 分鐘</li>` : ''}
+                        </ul>
+                    </div>
+                </div>`).join('');
+
+            document.getElementById('quizContainer').innerHTML = `
+                <div class="quiz-card persona-result">
+                    ${imageHtml}
+                    <span class="rec-cat">你的旅遊人格</span>
+                    <h3 style="margin-top: 10px;">${esc(persona.name_zh)}</h3>
+                    ${persona.name_en ? `<p class="persona-en">${esc(persona.name_en)}</p>` : ''}
+                    <p class="persona-desc">${esc(persona.description_zh)}</p>
+
+                    <div class="score-list">
+                        <h4 class="quiz-section-title">風格分布</h4>
+                        ${barsHtml}
+                    </div>
+
+                    <h4 class="quiz-section-title">為你推薦的義竹景點</h4>
+                    <div class="rec-list">${recsHtml}</div>
+
+                    <div class="quiz-actions">
+                        <button type="button" class="hero-hint-btn" onclick="renderQuizIntro()">
+                            <i class="fa-solid fa-rotate-left"></i> 重新測驗
+                        </button>
+                        <button type="button" class="back-home-btn" onclick="switchPage('home')">← 回到首頁</button>
+                    </div>
+                </div>`;
+            schedulePageTranslation();
+        }
+
+        resolveIntroVideoSource();
+        renderCategoryMenu();
+        renderAboutSection();
+        renderAttractionsSection();
+        renderFestivalsSection();
+        preloadImages();
+        applySlide();
+        startAutoPlay();
+        initQuiz();
+        async function refreshLiveWeatherOpenMeteo() {
+            try {
+                const [wRes, aRes] = await Promise.all([
+                    fetch('https://api.open-meteo.com/v1/forecast?latitude=23.336&longitude=120.244&current=temperature_2m&hourly=precipitation_probability&forecast_days=1&timezone=Asia%2FTaipei'),
+                    fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=23.336&longitude=120.244&current=us_aqi')
+                ]);
+                if (wRes.ok) {
+                    const wData = await wRes.json();
+                    const temp = wData?.current?.temperature_2m;
+                    if (typeof temp === 'number') {
+                        const el = document.getElementById('wxTemp');
+                        if (el) el.textContent = `${Math.round(temp)}°C`;
+                    }
+                    const probs = wData?.hourly?.precipitation_probability;
+                    if (Array.isArray(probs) && probs.length > 0) {
+                        const hr = new Date().getHours();
+                        const p = probs[Math.min(hr, probs.length - 1)];
+                        if (typeof p === 'number') {
+                            const el = document.getElementById('wxRain');
+                            if (el) el.textContent = `降雨機率 ${Math.round(p)}%`;
+                        }
+                    }
+                }
+                if (aRes.ok) {
+                    const aData = await aRes.json();
+                    const aqi = aData?.current?.us_aqi;
+                    if (typeof aqi === 'number') {
+                        const v = Math.round(aqi);
+                        const status = v <= 50 ? '良好' : v <= 100 ? '普通' : v <= 150 ? '對敏感族群不健康' : '不健康';
+                        const el = document.getElementById('wxAqi');
+                        if (el) el.textContent = `AQI ${v}・${status}`;
+                    }
+                }
+            } catch (_) {}
+        }
+        refreshLiveWeatherOpenMeteo();
+    </script>
+</body>
+</html>
