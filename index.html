@@ -3559,7 +3559,7 @@
                     ${imgSrc ? `<img src="${esc(imgSrc)}" alt="${esc(persona.name_zh)}" onerror="this.parentNode.classList.add('is-missing')">` : ''}
                     <div class="persona-image-fallback">
                         <i class="fa-solid ${esc(persona.icon)}"></i>
-                        <span>人格圖片待補</span>
+                        <span>${esc(persona.code)}</span>
                     </div>
                 </div>`;
 
